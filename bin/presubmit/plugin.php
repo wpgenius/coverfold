@@ -7,6 +7,10 @@
  * administrator, after activation. Callbacks that return text add it to the
  * results line as "key=value" pairs.
  *
+ * The check runs as a script, not an admin page request, so is_admin() is
+ * false while the plugin loads. CoverFold starts its admin parts on every
+ * request (no is_admin() check), so 'setup' doesn't need to start them.
+ *
  * Run by bin/presubmit/run.sh inside WordPress Playground; not part of the plugin.
  */
 
@@ -99,6 +103,12 @@ return array(
 		Coverfold_Settings::register();
 		Coverfold_Settings::render_page();
 	},
+
+	// The album editor, where the media picker and its script and style load.
+	'own_screen'        => array(
+		'id'   => 'coverfold_album',
+		'hook' => 'post.php',
+	),
 
 	// A queued video refresh, which deactivation must remove.
 	'before_deactivate' => static function () {
