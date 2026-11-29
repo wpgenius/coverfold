@@ -129,60 +129,55 @@ Unminified sources are available at the links above.
 
 == Changelog ==
 
-= 2.1.8 =
+= 2.1.8 - 2026-11-28 =
 
-* Add WordPress.org directory images (banner, icon, screenshots) (#73)
-* Run the Playground runtime checks in CI (#76)
-* Keep the photo and video count on one line on narrow album cards (#97)
+* Fix: Keep the photo and video count on one line on narrow album cards
 
-= 2.1.7 =
+= 2.1.7 - 2026-11-28 =
 
-* Use the full plugin title in the plugin header and readme.txt (after WordPress.org approval) (#24)
-* Use the full plugin title: CoverFold – Photo & Video Album Gallery (#93)
-* Write the plugin name as CoverFold (#94)
+* Enhancement: Use the full plugin title: CoverFold – Photo & Video Album Gallery
+* Enhancement: Write the plugin name as CoverFold
 
-= 2.1.6 =
+= 2.1.6 - 2026-11-26 =
 
-* Update Foldbox to 1.3.1 (#79)
+* Maintenance: Update Foldbox to 1.3.1
 
-= 2.1.5 =
+= 2.1.5 - 2026-11-25 =
 
-* Install Foldbox from npm and update it to 1.2.0 (#71)
+* Maintenance: Install Foldbox from npm and update it to 1.2.0
 
-= 2.1.4 =
+= 2.1.4 - 2026-11-24 =
 
-* Block direct access to the block asset file (#67)
-* Version the block editor script with the plugin version (#68)
-* Correct when Album Station albums move over in the readme (#69)
+* Security: Block direct access to the block asset file
+* Fix: Version the block editor script with the plugin version
+* Fix: Correct when Album Station albums move over in the readme
 
-= 2.1.3 =
+= 2.1.3 - 2026-11-23 =
 
-* Use 'block editor' in the plugin header description (#63)
-* Mention page-view requests in the readme external services section (#64)
-* Escape the settings link in the album editor at output (#65)
+* Security: Escape the settings link in the album editor at output
+* Fix: Mention page-view requests in the readme external services section
+* Maintenance: Use 'block editor' in the plugin header description
 
-= 2.1.2 =
+= 2.1.2 - 2026-11-23 =
 
-* Escape output at the point of echo (late escaping) (#56)
-* Show the Album Station notice only on relevant screens (#57)
-* Sanitize the video position field on save (#58)
-* Describe external services accurately in the readme (#59)
-* Clear scheduled jobs on deactivation and cached video data on uninstall (#60)
-* Tidy the readme changelog and wording (#61)
+* Security: Escape output at the point of echo (late escaping)
+* Security: Sanitize the video position field on save
+* Fix: Show the Album Station notice only on relevant screens
+* Fix: Describe external services accurately in the readme
 
-= 2.1.1 =
+= 2.1.1 - 2026-11-23 =
 
-* Fixed: migration now recounts only the categories it moved or copied (#53)
-* Changed: the CSS that hides the category Parent field is added with wp_add_inline_style() (#54)
+* Fix: The migration now recounts only the categories it moved or copied
+* Maintenance: The CSS that hides the category Parent field is added with wp_add_inline_style()
 
-= 2.1.0 =
+= 2.1.0 - 2026-11-20 =
 
-* Replace lightGallery with an MIT-licensed lightbox (#38)
+* Enhancement: Replace lightGallery with an MIT-licensed lightbox
 
-= 2.0.0 =
+= 2.0.0 - 2026-11-20 =
 
-* Rename the plugin to Coverfold Album Gallery (slug coverfold) (#37)
-* Replace Isotope with an MIT-licensed filter (#39)
+* Enhancement: Rename the plugin to Coverfold Album Gallery (slug coverfold)
+* Enhancement: Replace Isotope with an MIT-licensed filter
 
 = 1.0.5 =
 

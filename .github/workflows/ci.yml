@@ -2,8 +2,9 @@ name: CI
 
 # Checks every pull request (and pushes to main): PHPStan static analysis,
 # PHP syntax and unit tests on each supported PHP version, WordPress Coding
-# Standards, JS/CSS lint, and the official WordPress Plugin Check on the plugin
-# as it ships (the release zip).
+# Standards, JS/CSS lint, the official WordPress Plugin Check on the plugin as
+# it ships (the release zip), and the strict pre-submission checks
+# (bin/presubmit/run.sh --strict).
 #
 # Coverfold: adapted from the standard. The block is plain JavaScript with no
 # build step, so there is no block-build check, and there are no integration
@@ -127,13 +128,12 @@ jobs:
           slug: ${{ steps.package.outputs.slug }}
 
 
-  # The pre-submission checks (bin/presubmit/) on the plugin as it ships, in
-  # WordPress Playground: Plugin Check with the experimental checks, and a clean
-  # site with WP_DEBUG on the lowest and newest PHP (activation, block and
-  # shortcode rendering, settings page, Dashboard assets and notices, cron on
-  # deactivation, uninstall cleanup, PHP notices). Fails on any problem.
+  # bin/presubmit/run.sh in WordPress Playground on the plugin as it ships:
+  # Plugin Check with the experimental checks, then a WP_DEBUG run on the
+  # lowest and newest PHP. --strict fails the job on any warning, notice or
+  # leftover.
   presubmit:
-    name: Pre-submission checks (Playground)
+    name: Pre-submission checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -141,29 +141,19 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
+          cache: npm
 
-      - name: Run the checks
-        run: bin/presubmit/run.sh
+      - run: npm ci
 
-      - name: Check the results
+      - name: Pre-submission checks (strict)
+        run: bin/presubmit/run.sh --strict
+
+      # CoverFold: albums are the user's content, so uninstall must keep them.
+      - name: Albums survive uninstall
         run: |
-          cd release/presubmit
-          fail() { echo "::error::$1"; failed=1; }
-          failed=0
-          grep -q '^errors=0 warnings=0$' plugin-check.txt || fail "Plugin Check reported errors or warnings."
-          for f in runtime-*.txt; do
-            php=${f#runtime-}; php=${php%.txt}
-            for want in 'activate=ok output_bytes=0' 'inline_style_or_script=no' \
-              'dashboard_plugin_assets=none dashboard_notice_bytes=0' 'cron_after_deactivate=none' \
-              'uninstall_output_bytes=0 options_left=none tables_left=none' 'albums_kept=2' 'plugin_notices=0 '; do
-              grep -qF "$want" "$f" || fail "PHP $php: expected \"$want\" in the runtime results."
-            done
+          for f in release/presubmit/runtime-*.txt; do
+            grep -qF 'albums_kept=2' "$f" || { echo "::error::$f: uninstall did not keep the albums."; exit 1; }
           done
-          ls runtime-*.txt >/dev/null 2>&1 || fail "No runtime results were written."
-          for log in debug-*.log; do
-            [ -s "$log" ] && { cat "$log"; fail "$log is not empty."; }
-          done
-          exit "$failed"
 
   ci:
     name: CI

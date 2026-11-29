@@ -1,8 +1,8 @@
 # CoverFold – Photo & Video Album Gallery
 
-**Stunning photo & video albums for WordPress.**
+[![Latest release](https://img.shields.io/github/v/release/wpgenius/coverfold)](https://github.com/wpgenius/coverfold/releases/latest) [![CI](https://github.com/wpgenius/coverfold/actions/workflows/ci.yml/badge.svg)](https://github.com/wpgenius/coverfold/actions/workflows/ci.yml) [![Release](https://github.com/wpgenius/coverfold/actions/workflows/release.yml/badge.svg)](https://github.com/wpgenius/coverfold/actions/workflows/release.yml) [![Deploy](https://github.com/wpgenius/coverfold/actions/workflows/deploy.yml/badge.svg)](https://github.com/wpgenius/coverfold/actions/workflows/deploy.yml) [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE) [![Try it in your browser](https://img.shields.io/badge/WordPress_Playground-Try_it_in_your_browser-3858e9?logo=wordpress)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wpgenius/coverfold/main/.wordpress-org/blueprints/blueprint.json) [![WordPress.org](https://img.shields.io/wordpress/plugin/v/coverfold?label=WordPress.org)](https://wordpress.org/plugins/coverfold/) [![WordPress tested](https://img.shields.io/wordpress/plugin/tested/coverfold)](https://wordpress.org/plugins/coverfold/) [![Active installs](https://img.shields.io/wordpress/plugin/installs/coverfold)](https://wordpress.org/plugins/coverfold/)
 
-[![Try it in your browser](https://img.shields.io/badge/WordPress_Playground-Try_it_in_your_browser-3858e9?logo=wordpress)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wpgenius/coverfold/main/.wordpress-org/blueprints/blueprint.json)
+**Stunning photo & video albums for WordPress.**
 
 CoverFold shows a filterable grid of album covers. Click a cover and the whole album (photos, Media Library videos, YouTube, YouTube playlists and Vimeo) opens in a [Foldbox](https://github.com/wpgenius/foldbox) lightbox. Use it as a block editor block, an Elementor widget or the `[coverfold]` shortcode.
 
