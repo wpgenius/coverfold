@@ -79,7 +79,7 @@ A local site: `cp .env.example .env && docker compose up -d`, then open http://l
 
 GPL-3.0-or-later. See `LICENSE`.
 
-## Photo credits
+## Photo and video credits
 
 The screenshots and the Playground demo use photos from the [WordPress Photo Directory](https://wordpress.org/photos/), shared under [CC0](https://wordpress.org/photos/license/). Thank you to the photographers:
 
@@ -113,3 +113,8 @@ The screenshots and the Playground demo use photos from the [WordPress Photo Dir
 - [Joan Namunina](https://wordpress.org/photos/author/jojo256/): Bistro plates
 - [Swetha B Chandran](https://wordpress.org/photos/author/swethabc9/): Bistro plates
 - [Alina Kakshapati](https://wordpress.org/photos/author/aleenak19/): Bistro plates
+
+Videos in the demo:
+
+- [Anna's hummingbird (Calypte anna) in the rain](https://commons.wikimedia.org/wiki/File:Anna%27s_hummingbird_(Calypte_anna)_in_the_rain.webm) by Love Star Production, CC0, via Wikimedia Commons; trimmed and re-encoded as `demo/hummingbird-rain.mp4` (Birds, a self-hosted Media Library video).
+- Blender open movies by the [Blender Foundation / Blender Studio](https://studio.blender.org/), Creative Commons Attribution, embedded from their official channels: *Big Buck Bunny* (Vimeo, Big animals), *Spring* (Waterfalls & forests), *Sintel* (Mountains & lakes) and *Coffee Run* (Bistro plates) on YouTube.
