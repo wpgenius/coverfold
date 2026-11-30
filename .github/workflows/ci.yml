@@ -155,11 +155,27 @@ jobs:
             grep -qF 'albums_kept=2' "$f" || { echo "::error::$f: uninstall did not keep the albums."; exit 1; }
           done
 
+  # The Elementor widget with the latest Elementor, in WordPress Playground:
+  # every control, the style tab's CSS, Album Station's old widget, PHP notices,
+  # and nothing Elementor-related loading without Elementor (tests/elementor/).
+  elementor:
+    name: Elementor widget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Elementor widget tests
+        run: tests/elementor/run.sh
+
   ci:
     name: CI
     # Runs even when a job above failed, so the required check always reports.
     if: always()
-    needs: [php-lint, phpcs, phpstan, js-css-lint, plugin-check, presubmit]
+    needs: [php-lint, phpcs, phpstan, js-css-lint, plugin-check, presubmit, elementor]
     runs-on: ubuntu-latest
     steps:
       - name: All jobs passed

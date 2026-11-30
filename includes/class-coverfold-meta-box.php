@@ -49,7 +49,7 @@ class Coverfold_Meta_Box {
 		}
 		wp_enqueue_media();
 		wp_enqueue_style( 'coverfold-admin', COVERFOLD_URL . 'assets/css/coverfold-admin.css', array(), COVERFOLD_VERSION );
-		wp_enqueue_script( 'coverfold-admin', COVERFOLD_URL . 'assets/js/coverfold-admin.js', array( 'jquery', 'jquery-ui-sortable' ), COVERFOLD_VERSION, true );
+		wp_enqueue_script( 'coverfold-admin', COVERFOLD_URL . 'assets/js/coverfold-admin.js', array( 'jquery', 'jquery-ui-sortable', 'wp-a11y' ), COVERFOLD_VERSION, true );
 		wp_localize_script(
 			'coverfold-admin',
 			'coverfoldAdmin',
@@ -58,6 +58,8 @@ class Coverfold_Meta_Box {
 				'frameButton' => __( 'Add to album', 'coverfold' ),
 				'remove'      => __( 'Remove', 'coverfold' ),
 				'video'       => __( 'Video', 'coverfold' ),
+				/* translators: 1: new position, 2: number of items. */
+				'moved'       => __( 'Moved to position %1$d of %2$d.', 'coverfold' ),
 			)
 		);
 	}
@@ -77,7 +79,7 @@ class Coverfold_Meta_Box {
 		?>
 		<div class="coverfold-metabox">
 			<h3 class="coverfold-metabox__heading"><?php esc_html_e( 'Photos and videos', 'coverfold' ); ?></h3>
-			<p class="description"><?php esc_html_e( 'Pick images and videos from the Media Library. Drag to reorder. The featured image is the album cover.', 'coverfold' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Pick images and videos from the Media Library. Drag to reorder, or focus an item and use the arrow keys (Home and End move it to the start or end). The featured image is the album cover.', 'coverfold' ); ?></p>
 
 			<input type="hidden" name="coverfold_media" id="coverfold-media" value="<?php echo esc_attr( implode( ',', $media_ids ) ); ?>" />
 			<ul class="coverfold-media-list" id="coverfold-media-list">
@@ -145,7 +147,7 @@ class Coverfold_Meta_Box {
 		}
 		$is_video = 0 === strpos( $mime, 'video/' );
 		?>
-		<li class="coverfold-media-item<?php echo $is_video ? ' is-video' : ''; ?>" data-id="<?php echo esc_attr( (string) $id ); ?>">
+		<li class="coverfold-media-item<?php echo $is_video ? ' is-video' : ''; ?>" data-id="<?php echo esc_attr( (string) $id ); ?>" tabindex="0" aria-label="<?php echo esc_attr( get_the_title( $id ) ); ?>">
 			<?php
 			if ( $is_video ) {
 				echo '<span class="dashicons dashicons-format-video" aria-hidden="true"></span><span class="coverfold-media-item__name">' . esc_html( get_the_title( $id ) ) . '</span>';

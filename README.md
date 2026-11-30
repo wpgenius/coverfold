@@ -74,6 +74,7 @@ A local site: `cp .env.example .env && docker compose up -d`, then open http://l
 - `coverfold_album_items` – change an album's lightbox items
 - `coverfold_grid_html` – change the grid markup
 - `coverfold_playlist_max_videos` – videos loaded per YouTube playlist (max 50)
+- `coverfold_deep_links` – return `false` to stop the address bar following the open album, photo and category (`#album=slug&photo=2`, `#category=slug`)
 
 ## License
 

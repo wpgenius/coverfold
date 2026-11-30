@@ -14,8 +14,72 @@
 
 	// Only one lightbox at a time, so a double-click doesn't open two.
 	let isOpen = false;
+	let lightbox = null;
 
-	function openAlbum( card ) {
+	/*
+	 * Shareable links: #album=slug, #album=slug&photo=2 and #category=slug.
+	 * The address bar follows the open album, photo and category (replaceState,
+	 * so no extra history entries). Off in the Elementor editor, and when a
+	 * site turns it off (coverfold_deep_links filter).
+	 */
+	const link = { album: '', photo: 0, category: '' };
+
+	function inEditor() {
+		return !! (
+			window.elementorFrontend &&
+			window.elementorFrontend.isEditMode &&
+			window.elementorFrontend.isEditMode()
+		);
+	}
+
+	function linksOn( root ) {
+		return (
+			!! root &&
+			getConfig( root ).deepLinks !== false &&
+			! inEditor() &&
+			!! ( window.history && window.history.replaceState )
+		);
+	}
+
+	function readLink() {
+		const hash = window.location.hash.replace( /^#/, '' );
+		if ( ! /(^|&)(album|category)=/.test( hash ) ) {
+			return null;
+		}
+		const params = new URLSearchParams( hash );
+		return {
+			album: params.get( 'album' ) || '',
+			photo: parseInt( params.get( 'photo' ), 10 ) || 0,
+			category: params.get( 'category' ) || '',
+		};
+	}
+
+	function writeLink() {
+		const params = new URLSearchParams();
+		if ( link.category ) {
+			params.set( 'category', link.category );
+		}
+		if ( link.album ) {
+			params.set( 'album', link.album );
+			if ( link.photo > 1 ) {
+				params.set( 'photo', String( link.photo ) );
+			}
+		}
+		const hash = params.toString();
+		const url =
+			window.location.pathname +
+			window.location.search +
+			( hash ? '#' + hash : '' );
+		const current =
+			window.location.pathname +
+			window.location.search +
+			window.location.hash;
+		if ( url !== current ) {
+			window.history.replaceState( window.history.state, '', url );
+		}
+	}
+
+	function openAlbum( card, startAt ) {
 		if ( isOpen || ! window.Foldbox ) {
 			return;
 		}
@@ -33,22 +97,43 @@
 		}
 
 		const l10n = window.coverfoldL10n || {};
+		const shareable =
+			linksOn( root ) && !! card.getAttribute( 'data-album' );
+		const index =
+			startAt > 0 && startAt < items.length ? Math.floor( startAt ) : 0;
+		function follow( i ) {
+			if ( shareable ) {
+				link.album = card.getAttribute( 'data-album' );
+				link.photo = i + 1;
+				writeLink();
+			}
+		}
 		isOpen = true;
 		try {
-			window.Foldbox.open(
+			lightbox = window.Foldbox.open(
 				items,
 				Object.assign( {}, config, {
+					index,
 					origin: card.querySelector( 'img' ) || card,
 					className: 'coverfold-lightbox',
 					labels: l10n.labels || {},
+					onChange: follow,
 					onClose() {
 						isOpen = false;
+						lightbox = null;
+						if ( shareable ) {
+							link.album = '';
+							link.photo = 0;
+							writeLink();
+						}
 						card.focus();
 					},
 				} )
 			);
+			follow( index );
 		} catch ( error ) {
 			isOpen = false;
+			lightbox = null;
 			throw error;
 		}
 	}
@@ -79,15 +164,45 @@
 			root.querySelector( '.coverfold-filter.is-active' ) || buttons[ 0 ];
 		filterable.filter( active.getAttribute( 'data-filter' ) || '*', true );
 
+		const status = root.querySelector( '.coverfold-status' );
+		function choose( button, instant ) {
+			const selector = button.getAttribute( 'data-filter' ) || '*';
+			setActive( buttons, button );
+			filterable.filter( selector, instant );
+			// Tell screen reader users how many albums are now shown.
+			if ( status ) {
+				const shown = grid.querySelectorAll(
+					':scope > .coverfold-item' +
+						( selector === '*' ? '' : selector )
+				).length;
+				const l10n = window.coverfoldL10n || {};
+				const text =
+					( shown === 1 ? l10n.albumShown : l10n.albumsShown ) ||
+					'%d';
+				status.textContent = text.replace( '%d', String( shown ) );
+			}
+		}
+		// Used by shareable links to show a category without a click.
+		root.coverfoldFilter = function ( slug ) {
+			const match = buttons.find( function ( button ) {
+				return button.getAttribute( 'data-slug' ) === slug;
+			} );
+			if ( match && ! match.classList.contains( 'is-active' ) ) {
+				choose( match, true );
+			}
+			return !! match;
+		};
+
 		buttons.forEach( function ( button ) {
 			button.addEventListener( 'click', function () {
 				if ( button.classList.contains( 'is-active' ) ) {
 					return;
 				}
-				setActive( buttons, button );
-				filterable.filter(
-					button.getAttribute( 'data-filter' ) || '*'
-				);
+				choose( button, false );
+				if ( linksOn( root ) ) {
+					link.category = button.getAttribute( 'data-slug' ) || '';
+					writeLink();
+				}
 			} );
 		} );
 	}
@@ -121,12 +236,52 @@
 		}
 	} );
 
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', function () {
-			init();
-		} );
-	} else {
+	// Open the album or show the category a shared link points to.
+	function applyLink() {
+		const state = readLink();
+		if ( ! state ) {
+			return;
+		}
+		if ( state.category ) {
+			document
+				.querySelectorAll( '.coverfold--filterable' )
+				.forEach( function ( root ) {
+					if (
+						linksOn( root ) &&
+						root.coverfoldFilter &&
+						root.coverfoldFilter( state.category )
+					) {
+						link.category = state.category;
+					}
+				} );
+		}
+		if ( state.album && ! isOpen ) {
+			const card = Array.prototype.find.call(
+				document.querySelectorAll(
+					'.coverfold .coverfold-card[data-album]'
+				),
+				function ( el ) {
+					return el.getAttribute( 'data-album' ) === state.album;
+				}
+			);
+			if ( card && linksOn( card.closest( '.coverfold' ) ) ) {
+				openAlbum( card, state.photo - 1 );
+			}
+		} else if ( ! state.album && isOpen && lightbox ) {
+			lightbox.close();
+		}
+	}
+
+	function start() {
 		init();
+		applyLink();
+		window.addEventListener( 'hashchange', applyLink );
+	}
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', start );
+	} else {
+		start();
 	}
 
 	// Elementor: re-initialise widgets rendered in the editor preview.
