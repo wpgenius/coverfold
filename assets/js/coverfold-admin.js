@@ -1,4 +1,4 @@
-/* global jQuery, coverfoldAdmin, wp */
+/* global jQuery, coverfoldAdmin */
 ( function ( $ ) {
 	'use strict';
 

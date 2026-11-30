@@ -79,7 +79,7 @@
 		}
 	}
 
-	function openAlbum( card, start ) {
+	function openAlbum( card, startAt ) {
 		if ( isOpen || ! window.Foldbox ) {
 			return;
 		}
@@ -100,7 +100,7 @@
 		const shareable =
 			linksOn( root ) && !! card.getAttribute( 'data-album' );
 		const index =
-			start > 0 && start < items.length ? Math.floor( start ) : 0;
+			startAt > 0 && startAt < items.length ? Math.floor( startAt ) : 0;
 		function follow( i ) {
 			if ( shareable ) {
 				link.album = card.getAttribute( 'data-album' );
