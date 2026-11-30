@@ -17,6 +17,8 @@
 	<exclude-pattern type="relative">^\.claude/*</exclude-pattern>
 	<!-- Pre-submission test scripts run in WordPress Playground, not plugin code. -->
 	<exclude-pattern type="relative">^bin/presubmit/*</exclude-pattern>
+	<!-- Elementor widget tests run in WordPress Playground, not plugin code. -->
+	<exclude-pattern type="relative">^tests/elementor/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>

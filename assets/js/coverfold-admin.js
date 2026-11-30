@@ -1,4 +1,4 @@
-/* global jQuery, coverfoldAdmin */
+/* global jQuery, coverfoldAdmin, wp */
 ( function ( $ ) {
 	'use strict';
 
@@ -25,10 +25,11 @@
 		}
 
 		function itemHtml( attachment ) {
-			const $li = $( '<li class="coverfold-media-item"></li>' ).attr(
-				'data-id',
-				attachment.id
-			);
+			const $li = $( '<li class="coverfold-media-item"></li>' ).attr( {
+				'data-id': attachment.id,
+				tabindex: '0',
+				'aria-label': attachment.title || coverfoldAdmin.video,
+			} );
 			if ( attachment.type === 'video' ) {
 				$li.addClass( 'is-video' )
 					.append(
@@ -60,6 +61,54 @@
 				'coverfold-media-item coverfold-media-item--placeholder',
 			tolerance: 'pointer',
 			update: sync,
+		} );
+
+		// Keyboard alternative to dragging: arrow keys move the focused item,
+		// Home and End move it to the start or end.
+		$list.on( 'keydown', '.coverfold-media-item', function ( e ) {
+			if ( e.target !== this ) {
+				return;
+			}
+			const $item = $( this );
+			const $items = $list.children( '.coverfold-media-item' );
+			const from = $items.index( $item );
+			let to = from;
+			switch ( e.key ) {
+				case 'ArrowLeft':
+				case 'ArrowUp':
+					to = from - 1;
+					break;
+				case 'ArrowRight':
+				case 'ArrowDown':
+					to = from + 1;
+					break;
+				case 'Home':
+					to = 0;
+					break;
+				case 'End':
+					to = $items.length - 1;
+					break;
+				default:
+					return;
+			}
+			e.preventDefault();
+			if ( to < 0 || to >= $items.length || to === from ) {
+				return;
+			}
+			if ( to < from ) {
+				$item.insertBefore( $items.eq( to ) );
+			} else {
+				$item.insertAfter( $items.eq( to ) );
+			}
+			$item.trigger( 'focus' );
+			sync();
+			if ( window.wp && wp.a11y && wp.a11y.speak ) {
+				wp.a11y.speak(
+					coverfoldAdmin.moved
+						.replace( '%1$d', String( to + 1 ) )
+						.replace( '%2$d', String( $items.length ) )
+				);
+			}
 		} );
 
 		$list.on( 'click', '.coverfold-media-item__remove', function () {

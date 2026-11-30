@@ -76,6 +76,8 @@ class Coverfold_Renderer {
 				'aria-pressed' => true,
 				'data-filter'  => true,
 				'data-items'   => true,
+				'data-album'   => true,
+				'data-slug'    => true,
 			)
 		);
 		$allowed['img']    = array_merge(
@@ -85,6 +87,14 @@ class Coverfold_Renderer {
 				'sizes'         => true,
 				'decoding'      => true,
 				'fetchpriority' => true,
+			)
+		);
+		$allowed['p']      = array_merge(
+			isset( $allowed['p'] ) ? $allowed['p'] : array(),
+			array(
+				'class'     => true,
+				'role'      => true,
+				'aria-live' => true,
 			)
 		);
 		$allowed['div']    = array_merge(
@@ -247,6 +257,13 @@ class Coverfold_Renderer {
 			'slideshow'              => $args['slideshow'],
 			'slideshowAutostart'     => $args['slideshow'] && $args['slideshow_autostart'],
 			'download'               => $args['download'],
+			/**
+			 * Filters whether the address bar follows the open album, photo and
+			 * category (#album=slug&photo=2, #category=slug), so visitors can share it.
+			 *
+			 * @param bool $enabled Default true.
+			 */
+			'deepLinks'              => (bool) apply_filters( 'coverfold_deep_links', true ),
 		);
 
 		$classes = array(
@@ -272,6 +289,8 @@ class Coverfold_Renderer {
 			esc_attr( wp_json_encode( $config ) )
 		);
 		$html .= $args['filters'] ? self::render_filters( $terms_map, $args ) : '';
+		// Announces how many albums a filter shows (filled in by coverfold.js).
+		$html .= $args['filters'] ? '<p class="coverfold-status" role="status" aria-live="polite"></p>' : '';
 		$html .= '<div class="coverfold-grid">' . implode( '', $cards ) . '</div>';
 		$html .= '</div>';
 
@@ -316,11 +335,12 @@ class Coverfold_Renderer {
 		$first = ! $args['filter_all'];
 		foreach ( $terms as $term ) {
 			$buttons[] = sprintf(
-				'<button type="button" class="coverfold-filter%1$s" data-filter=".coverfold-cat-%2$s" aria-pressed="%3$s">%4$s</button>',
+				'<button type="button" class="coverfold-filter%1$s" data-filter=".coverfold-cat-%2$s" data-slug="%5$s" aria-pressed="%3$s">%4$s</button>',
 				$first ? ' is-active' : '',
 				esc_attr( (string) $term->term_id ),
 				$first ? 'true' : 'false',
-				esc_html( $term->name )
+				esc_html( $term->name ),
+				esc_attr( $term->slug )
 			);
 			$first     = false;
 		}
@@ -358,17 +378,24 @@ class Coverfold_Renderer {
 
 		$cover = self::cover_html( $album, $args['image_size'] );
 
+		$label = wp_strip_all_tags( $title );
+		/* translators: %s: album title. */
+		$name = sprintf( __( 'Open album: %s', 'coverfold' ), $label );
 		if ( $args['show_count'] && $items ) {
-			$cover .= '<span class="coverfold-count">' . esc_html( self::count_label( $items ) ) . '</span>';
+			$count  = self::count_label( $items );
+			$cover .= '<span class="coverfold-count">' . esc_html( $count ) . '</span>';
+			// The visible count is part of the button's name (WCAG 2.5.3).
+			/* translators: 1: album title, 2: photo and video count such as "4 photos · 1 video". */
+			$name = sprintf( __( 'Open album: %1$s, %2$s', 'coverfold' ), $label, $count );
 		}
 
 		if ( $items ) {
 			$card = sprintf(
-				'<button type="button" class="coverfold-card" data-items="%1$s" aria-label="%2$s">%3$s</button>',
+				'<button type="button" class="coverfold-card" data-items="%1$s" data-album="%4$s" aria-label="%2$s">%3$s</button>',
 				esc_attr( wp_json_encode( $items ) ),
-				/* translators: %s: album title. */
-				esc_attr( sprintf( __( 'Open album: %s', 'coverfold' ), wp_strip_all_tags( $title ) ) ),
-				$cover
+				esc_attr( $name ),
+				$cover,
+				esc_attr( $album->post_name )
 			);
 		} else {
 			$card = '<div class="coverfold-card is-empty">' . $cover . '</div>';

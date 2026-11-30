@@ -68,6 +68,11 @@
 	border-color: var(--sf-accent);
 }
 
+.coverfold-filter:focus-visible {
+	outline: 2px solid var(--sf-accent);
+	outline-offset: 2px;
+}
+
 .coverfold-filter.is-active {
 	color: var(--sf-accent-text);
 	background: var(--sf-accent);
@@ -181,6 +186,19 @@
 	text-align: right;
 }
 
+/* Status message for screen readers only. */
+.coverfold-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
 .coverfold-empty {
 	padding: 1em;
 	border: 1px dashed #c3c4c7;
@@ -194,7 +212,8 @@
 		transition: none;
 	}
 
-	.coverfold--hover-zoom .coverfold-card:hover img {
+	.coverfold--hover-zoom .coverfold-card:hover img,
+	.coverfold--hover-zoom .coverfold-card:focus-visible img {
 		transform: none;
 	}
 }

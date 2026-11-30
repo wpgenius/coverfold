@@ -110,6 +110,10 @@ From the album's featured image. If there is none, the first photo in the album 
 
 Yes. CoverFold uses its own small stylesheet and works with any theme. Colours can be changed in the Elementor widget, or with CSS custom properties such as `--coverfold-accent`.
 
+= Can I link to a particular album or category? =
+
+Yes. While visitors browse, the address bar follows what they see, so they can copy and share it: `#album=birds` opens that album, `#album=birds&photo=3` opens it at the third item, and `#category=wildlife` shows that category. The album and category names in the link are their slugs. Developers can turn this off with the `coverfold_deep_links` filter.
+
 = Are the albums public pages? =
 
 No. Albums are shown only through the block, widget or shortcode. Developers can change this with the `coverfold_post_type_args` filter.
