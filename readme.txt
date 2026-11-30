@@ -1,5 +1,5 @@
 === CoverFold – Photo & Video Album Gallery ===
-Contributors: mkrndmane, wpgenius
+Contributors: mkrndmane, wpgenius, sohamjoshi8275
 Tags: gallery, album, portfolio, lightbox, video gallery
 Requires at least: 6.3
 Tested up to: 7.1
