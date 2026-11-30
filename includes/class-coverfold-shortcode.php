@@ -34,6 +34,7 @@ class Coverfold_Shortcode {
 	 *
 	 * Attributes: category, ids, number, orderby, order, columns, columns_tablet,
 	 * columns_mobile, gap, title, title_tag, count, filters, all, all_label,
+	 * filter_order,
 	 * videos, thumbnails, zoom, fullscreen, slideshow, autoplay, captions,
 	 * download, hover, class.
 	 *
@@ -61,6 +62,7 @@ class Coverfold_Shortcode {
 				'all'            => 'yes',
 				'all_label'      => '',
 				'filter_align'   => $defaults['filter_align'],
+				'filter_order'   => $defaults['filter_order'],
 				'videos'         => 'yes',
 				'thumbnails'     => 'yes',
 				'zoom'           => 'yes',
@@ -95,6 +97,7 @@ class Coverfold_Shortcode {
 				'filter_all'          => $atts['all'],
 				'all_label'           => $atts['all_label'],
 				'filter_align'        => $atts['filter_align'],
+				'filter_order'        => $atts['filter_order'],
 				'videos'              => $atts['videos'],
 				'thumbnails'          => $atts['thumbnails'],
 				'zoom'                => $atts['zoom'],

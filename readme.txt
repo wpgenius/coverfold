@@ -53,6 +53,7 @@ Options:
 * `gap` – spacing in pixels (default 20)
 * `filters` – `yes` to show category filters
 * `all`, `all_label` – show and label the "All" filter button
+* `filter_order` – `name` (alphabetical, default) or `albums` (the order categories first appear in the grid)
 * `title`, `title_tag`, `title_align` – album titles
 * `count` – `yes` to show "12 photos · 2 videos" on covers
 * `videos`, `captions`, `thumbnails`, `zoom`, `fullscreen`, `slideshow`, `download` – lightbox features (`yes` / `no`)

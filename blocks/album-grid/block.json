@@ -27,6 +27,7 @@
 		"filterAll": { "type": "boolean", "default": true },
 		"allLabel": { "type": "string", "default": "" },
 		"filterAlign": { "type": "string", "default": "center" },
+		"filterOrder": { "type": "string", "default": "name" },
 		"videos": { "type": "boolean", "default": true },
 		"thumbnails": { "type": "boolean", "default": true },
 		"hideThumbsFullscreen": { "type": "boolean", "default": false },

@@ -35,6 +35,7 @@ class Coverfold_Block {
 		'filterAll'            => 'filter_all',
 		'allLabel'             => 'all_label',
 		'filterAlign'          => 'filter_align',
+		'filterOrder'          => 'filter_order',
 		'videos'               => 'videos',
 		'thumbnails'           => 'thumbnails',
 		'hideThumbsFullscreen' => 'hide_thumbs_fullscreen',

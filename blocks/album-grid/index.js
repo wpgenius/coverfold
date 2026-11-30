@@ -544,7 +544,31 @@
 							set( { filterAlign: v } );
 						},
 						__( 'Filter alignment', 'coverfold' )
-					)
+					),
+				a.filters &&
+					el( c.SelectControl, {
+						label: __( 'Filter order', 'coverfold' ),
+						value: a.filterOrder,
+						options: [
+							{
+								label: __( 'Alphabetical', 'coverfold' ),
+								value: 'name',
+							},
+							{
+								label: __( 'Album order', 'coverfold' ),
+								value: 'albums',
+							},
+						],
+						help: __(
+							'Album order follows the order in which each category first appears in the grid.',
+							'coverfold'
+						),
+						onChange( v ) {
+							set( { filterOrder: v } );
+						},
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+					} )
 			),
 			el(
 				c.PanelBody,
