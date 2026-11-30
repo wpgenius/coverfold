@@ -49,20 +49,22 @@
 .coverfold-filter {
 	appearance: none;
 	margin: 0;
-	padding: 0.45em 1.1em;
+	padding: var(--coverfold-filter-padding-y, 0.45em) var(--coverfold-filter-padding-x, 1.1em);
 	font: inherit;
-	font-size: 0.95em;
+	font-size: var(--coverfold-filter-size, 0.95em);
 	line-height: 1.4;
-	color: inherit;
-	background: transparent;
-	border: 1px solid currentcolor;
-	border-radius: 999px;
+	color: var(--coverfold-filter-color, currentcolor);
+	background: var(--coverfold-filter-bg, transparent);
+	border: var(--coverfold-filter-border-width, 1px) solid var(--coverfold-filter-border-color, currentcolor);
+	border-radius: var(--coverfold-filter-radius, 999px);
 	cursor: pointer;
 	transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .coverfold-filter:hover,
 .coverfold-filter:focus-visible {
+	color: var(--coverfold-filter-hover-color, var(--coverfold-filter-color, currentcolor));
+	background: var(--coverfold-filter-hover-bg, var(--coverfold-filter-bg, transparent));
 	border-color: var(--sf-accent);
 }
 
@@ -95,12 +97,12 @@
 	display: block;
 	width: 100%;
 	margin: 0;
-	padding: 0;
+	padding: var(--coverfold-card-padding, 0);
 	font: inherit;
 	color: inherit;
 	text-align: inherit;
 	background: none;
-	border: 0;
+	border: var(--coverfold-card-border-width, 0) solid var(--coverfold-card-border-color, currentcolor);
 	border-radius: var(--sf-radius);
 	overflow: hidden;
 	cursor: pointer;
@@ -157,9 +159,14 @@
 }
 
 .coverfold-title {
-	margin: 0.6em 0 0;
-	font-size: 1.1em;
+	margin: var(--coverfold-title-spacing, 0.6em) 0 0;
+	font-size: var(--coverfold-title-size, 1.1em);
 	line-height: 1.3;
+}
+
+/* Titles keep the theme's heading colour unless the block sets one. */
+.has-coverfold-title-color .coverfold-title {
+	color: var(--coverfold-title-color);
 }
 
 .coverfold-title--left {

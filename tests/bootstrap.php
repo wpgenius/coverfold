@@ -18,3 +18,4 @@ define( 'COVERFOLD_URL', 'https://example.test/wp-content/plugins/coverfold/' );
 
 require_once COVERFOLD_PATH . 'includes/class-coverfold-videos.php';
 require_once COVERFOLD_PATH . 'includes/class-coverfold-album.php';
+require_once COVERFOLD_PATH . 'includes/class-coverfold-block.php';

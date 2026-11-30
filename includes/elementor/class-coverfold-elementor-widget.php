@@ -332,6 +332,21 @@ class Coverfold_Elementor_Widget extends Widget_Base {
 			)
 		);
 
+		$this->add_control(
+			'filter_order',
+			array(
+				'label'       => esc_html__( 'Filter order', 'coverfold' ),
+				'type'        => Controls_Manager::SELECT,
+				'default'     => 'name',
+				'options'     => array(
+					'name'   => esc_html__( 'Alphabetical', 'coverfold' ),
+					'albums' => esc_html__( 'Album order', 'coverfold' ),
+				),
+				'description' => esc_html__( 'Album order follows the order in which each category first appears in the grid.', 'coverfold' ),
+				'condition'   => array( 'show_filters' => 'yes' ),
+			)
+		);
+
 		$this->end_controls_section();
 
 		// Lightbox.
@@ -599,6 +614,7 @@ class Coverfold_Elementor_Widget extends Widget_Base {
 			'filter_all'             => ! isset( $s['show_filter_all'] ) || $this->on( $s, 'show_filter_all' ),
 			'all_label'              => isset( $s['all_label'] ) ? $s['all_label'] : '',
 			'filter_align'           => isset( $s['isotop_alignment_text'] ) ? $s['isotop_alignment_text'] : 'center',
+			'filter_order'           => isset( $s['filter_order'] ) ? $s['filter_order'] : 'name',
 			'videos'                 => $this->on( $s, 'is_video' ),
 			'captions'               => ! isset( $s['captions'] ) || $this->on( $s, 'captions' ),
 			'thumbnails'             => $this->on( $s, 'is_thumbnail' ),

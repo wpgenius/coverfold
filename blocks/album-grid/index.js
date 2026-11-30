@@ -93,6 +93,264 @@
 		} );
 	}
 
+	function setter( set, key ) {
+		return function ( value ) {
+			const update = {};
+			update[ key ] = value === '' || value === null ? undefined : value;
+			set( update );
+		};
+	}
+
+	// Where each slider sits before a value is chosen: today's look, in px.
+	const RANGE_START = {
+		cardRadius: 0,
+		cardPadding: 0,
+		cardBorderWidth: 0,
+		titleSpacing: 10,
+		filterRadius: 50,
+		filterBorderWidth: 1,
+		filterPaddingY: 7,
+		filterPaddingX: 18,
+		filtersSpacing: 24,
+	};
+
+	function range( a, set, key, label, max, help ) {
+		return el( c.RangeControl, {
+			label,
+			help,
+			value: a[ key ],
+			min: 0,
+			max,
+			initialPosition: RANGE_START[ key ],
+			allowReset: true,
+			onChange: setter( set, key ),
+			__nextHasNoMarginBottom: true,
+			__next40pxDefaultSize: true,
+		} );
+	}
+
+	function fontSize( fontSizes, a, set, key, label ) {
+		return el(
+			c.BaseControl,
+			{ label, __nextHasNoMarginBottom: true },
+			el( c.FontSizePicker, {
+				fontSizes: fontSizes || [],
+				value: a[ key ],
+				onChange: setter( set, key ),
+				withReset: true,
+				__next40pxDefaultSize: true,
+			} )
+		);
+	}
+
+	function color( a, set, key, label ) {
+		return { label, value: a[ key ], onChange: setter( set, key ) };
+	}
+
+	// Theme font sizes: useSettings from WordPress 6.5, useSetting before.
+	const useFontSizes = be.useSettings
+		? function () {
+				return be.useSettings( 'typography.fontSizes' )[ 0 ];
+			}
+		: function () {
+				return be.useSetting( 'typography.fontSizes' );
+			};
+
+	function Styles( props ) {
+		const a = props.attributes;
+		const set = props.setAttributes;
+		const fontSizes = useFontSizes();
+
+		const colors = [
+			color(
+				a,
+				set,
+				'cardBorderColor',
+				__( 'Card border', 'coverfold' )
+			),
+		];
+		if ( a.showTitle ) {
+			colors.push(
+				color( a, set, 'titleColor', __( 'Titles', 'coverfold' ) )
+			);
+		}
+		if ( a.filters ) {
+			colors.push(
+				color(
+					a,
+					set,
+					'filterColor',
+					__( 'Filter text', 'coverfold' )
+				),
+				color(
+					a,
+					set,
+					'filterBackground',
+					__( 'Filter background', 'coverfold' )
+				),
+				color(
+					a,
+					set,
+					'filterBorderColor',
+					__( 'Filter border', 'coverfold' )
+				),
+				color(
+					a,
+					set,
+					'filterHoverColor',
+					__( 'Filter text on hover', 'coverfold' )
+				),
+				color(
+					a,
+					set,
+					'filterHoverBackground',
+					__( 'Filter background on hover', 'coverfold' )
+				),
+				color(
+					a,
+					set,
+					'filterActiveColor',
+					__( 'Active filter text', 'coverfold' )
+				),
+				color(
+					a,
+					set,
+					'filterActiveBackground',
+					__( 'Active filter background', 'coverfold' )
+				)
+			);
+		}
+
+		return el(
+			be.InspectorControls,
+			{ group: 'styles' },
+			el(
+				c.PanelBody,
+				{ title: __( 'Album cards', 'coverfold' ), initialOpen: true },
+				el( c.SelectControl, {
+					label: __( 'Cover shape', 'coverfold' ),
+					value: a.coverRatio || '',
+					options: [
+						{
+							label: __( 'Default (3:2)', 'coverfold' ),
+							value: '',
+						},
+						{ label: __( 'Square', 'coverfold' ), value: '1 / 1' },
+						{ label: '4:3', value: '4 / 3' },
+						{ label: '3:2', value: '3 / 2' },
+						{ label: '16:9', value: '16 / 9' },
+						{
+							label: __( 'Portrait 3:4', 'coverfold' ),
+							value: '3 / 4',
+						},
+					],
+					onChange: setter( set, 'coverRatio' ),
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
+				} ),
+				range(
+					a,
+					set,
+					'cardRadius',
+					__( 'Corner radius (px)', 'coverfold' ),
+					50
+				),
+				range(
+					a,
+					set,
+					'cardPadding',
+					__( 'Padding (px)', 'coverfold' ),
+					40
+				),
+				range(
+					a,
+					set,
+					'cardBorderWidth',
+					__( 'Border width (px)', 'coverfold' ),
+					10
+				)
+			),
+			a.showTitle &&
+				el(
+					c.PanelBody,
+					{
+						title: __( 'Album titles', 'coverfold' ),
+						initialOpen: false,
+					},
+					fontSize(
+						fontSizes,
+						a,
+						set,
+						'titleFontSize',
+						__( 'Font size', 'coverfold' )
+					),
+					range(
+						a,
+						set,
+						'titleSpacing',
+						__( 'Space above (px)', 'coverfold' ),
+						60
+					)
+				),
+			a.filters &&
+				el(
+					c.PanelBody,
+					{ title: __( 'Filters', 'coverfold' ), initialOpen: false },
+					fontSize(
+						fontSizes,
+						a,
+						set,
+						'filterFontSize',
+						__( 'Font size', 'coverfold' )
+					),
+					range(
+						a,
+						set,
+						'filterRadius',
+						__( 'Corner radius (px)', 'coverfold' ),
+						50,
+						__(
+							'Leave empty for fully rounded buttons.',
+							'coverfold'
+						)
+					),
+					range(
+						a,
+						set,
+						'filterBorderWidth',
+						__( 'Border width (px)', 'coverfold' ),
+						5
+					),
+					range(
+						a,
+						set,
+						'filterPaddingY',
+						__( 'Padding top and bottom (px)', 'coverfold' ),
+						30
+					),
+					range(
+						a,
+						set,
+						'filterPaddingX',
+						__( 'Padding left and right (px)', 'coverfold' ),
+						60
+					),
+					range(
+						a,
+						set,
+						'filtersSpacing',
+						__( 'Space below (px)', 'coverfold' ),
+						100
+					)
+				),
+			el( be.PanelColorSettings, {
+				title: __( 'Colors', 'coverfold' ),
+				initialOpen: false,
+				colorSettings: colors,
+			} )
+		);
+	}
+
 	function Edit( props ) {
 		const a = props.attributes;
 		const set = props.setAttributes;
@@ -286,7 +544,31 @@
 							set( { filterAlign: v } );
 						},
 						__( 'Filter alignment', 'coverfold' )
-					)
+					),
+				a.filters &&
+					el( c.SelectControl, {
+						label: __( 'Filter order', 'coverfold' ),
+						value: a.filterOrder,
+						options: [
+							{
+								label: __( 'Alphabetical', 'coverfold' ),
+								value: 'name',
+							},
+							{
+								label: __( 'Album order', 'coverfold' ),
+								value: 'albums',
+							},
+						],
+						help: __(
+							'Album order follows the order in which each category first appears in the grid.',
+							'coverfold'
+						),
+						onChange( v ) {
+							set( { filterOrder: v } );
+						},
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+					} )
 			),
 			el(
 				c.PanelBody,
@@ -348,6 +630,7 @@
 			'div',
 			blockProps,
 			inspector,
+			el( Styles, props ),
 			el(
 				c.Disabled,
 				null,

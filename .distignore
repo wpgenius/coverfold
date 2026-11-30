@@ -94,3 +94,4 @@ Thumbs.db
 .phpcs.xml.dist
 *.map
 *.tar.gz
+/demo

@@ -45,6 +45,7 @@ class Coverfold_Renderer {
 			'filter_all'             => true,
 			'all_label'              => '',
 			'filter_align'           => 'center',
+			'filter_order'           => 'name',
 			'videos'                 => true,
 			'thumbnails'             => true,
 			'hide_thumbs_fullscreen' => false,
@@ -152,6 +153,7 @@ class Coverfold_Renderer {
 		$args['title_tag']    = in_array( $args['title_tag'], array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ), true ) ? $args['title_tag'] : 'h3';
 		$args['title_align']  = in_array( $args['title_align'], array( 'left', 'center', 'right' ), true ) ? $args['title_align'] : 'center';
 		$args['filter_align'] = in_array( $args['filter_align'], array( 'left', 'center', 'right' ), true ) ? $args['filter_align'] : 'center';
+		$args['filter_order'] = 'albums' === $args['filter_order'] ? 'albums' : 'name';
 		$args['hover']        = in_array( $args['hover'], array( 'zoom', 'none' ), true ) ? $args['hover'] : 'zoom';
 		$args['image_size']   = sanitize_key( $args['image_size'] ) ? (string) $args['image_size'] : Coverfold_Post_Type::IMAGE_SIZE;
 		$args['all_label']    = '' !== trim( (string) $args['all_label'] ) ? (string) $args['all_label'] : __( 'All', 'coverfold' );
@@ -294,12 +296,15 @@ class Coverfold_Renderer {
 		if ( ! $terms ) {
 			return '';
 		}
-		uasort(
-			$terms,
-			static function ( $a, $b ) {
-				return strcasecmp( $a->name, $b->name );
-			}
-		);
+		// Alphabetical, or in the order each category first appears in the grid.
+		if ( 'albums' !== $args['filter_order'] ) {
+			uasort(
+				$terms,
+				static function ( $a, $b ) {
+					return strcasecmp( $a->name, $b->name );
+				}
+			);
+		}
 
 		$buttons = array();
 		if ( $args['filter_all'] ) {

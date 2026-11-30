@@ -1,5 +1,5 @@
 === CoverFold – Photo & Video Album Gallery ===
-Contributors: mkrndmane, wpgenius
+Contributors: mkrndmane, wpgenius, sohamjoshi8275
 Tags: gallery, album, portfolio, lightbox, video gallery
 Requires at least: 6.3
 Tested up to: 7.1
@@ -53,6 +53,7 @@ Options:
 * `gap` – spacing in pixels (default 20)
 * `filters` – `yes` to show category filters
 * `all`, `all_label` – show and label the "All" filter button
+* `filter_order` – `name` (alphabetical, default) or `albums` (the order categories first appear in the grid)
 * `title`, `title_tag`, `title_align` – album titles
 * `count` – `yes` to show "12 photos · 2 videos" on covers
 * `videos`, `captions`, `thumbnails`, `zoom`, `fullscreen`, `slideshow`, `download` – lightbox features (`yes` / `no`)
@@ -123,7 +124,7 @@ No. Albums are shown only through the block, widget or shortcode. Developers can
 
 == Third-party libraries ==
 
-* [Foldbox](https://github.com/wpgenius/foldbox) 1.3.1 – MIT
+* [Foldbox](https://github.com/wpgenius/foldbox) 1.4.2 – MIT
 
 Unminified sources are available at the links above.
 
