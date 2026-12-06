@@ -19,6 +19,6 @@
 		"@wordpress/scripts": "^37.2.0"
 	},
 	"dependencies": {
-		"foldbox": "^1.4.2"
+		"foldbox": "^2.0.0"
 	}
 }

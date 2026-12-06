@@ -117,6 +117,9 @@
 					origin: card.querySelector( 'img' ) || card,
 					className: 'coverfold-lightbox',
 					labels: l10n.labels || {},
+					// Captions are <h4>title</h4><p>caption</p>, escaped
+					// with esc_html() in Coverfold_Album::caption_html().
+					htmlCaptions: true,
 					onChange: follow,
 					onClose() {
 						isOpen = false;
