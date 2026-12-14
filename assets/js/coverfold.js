@@ -116,7 +116,15 @@
 					index,
 					origin: card.querySelector( 'img' ) || card,
 					className: 'coverfold-lightbox',
-					labels: l10n.labels || {},
+					// Name the dialog after the album, so screen readers
+					// announce which album opened, not just "Album".
+					labels: Object.assign(
+						{},
+						l10n.labels || {},
+						card.getAttribute( 'data-title' )
+							? { dialog: card.getAttribute( 'data-title' ) }
+							: {}
+					),
 					// Captions are <h4>title</h4><p>caption</p>, escaped
 					// with esc_html() in Coverfold_Album::caption_html().
 					htmlCaptions: true,

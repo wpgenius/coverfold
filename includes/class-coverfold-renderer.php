@@ -77,6 +77,7 @@ class Coverfold_Renderer {
 				'data-filter'  => true,
 				'data-items'   => true,
 				'data-album'   => true,
+				'data-title'   => true,
 				'data-slug'    => true,
 			)
 		);
@@ -391,11 +392,12 @@ class Coverfold_Renderer {
 
 		if ( $items ) {
 			$card = sprintf(
-				'<button type="button" class="coverfold-card" data-items="%1$s" data-album="%4$s" aria-label="%2$s">%3$s</button>',
+				'<button type="button" class="coverfold-card" data-items="%1$s" data-album="%4$s" data-title="%5$s" aria-label="%2$s">%3$s</button>',
 				esc_attr( wp_json_encode( $items ) ),
 				esc_attr( $name ),
 				$cover,
-				esc_attr( $album->post_name )
+				esc_attr( $album->post_name ),
+				esc_attr( $label )
 			);
 		} else {
 			$card = '<div class="coverfold-card is-empty">' . $cover . '</div>';
