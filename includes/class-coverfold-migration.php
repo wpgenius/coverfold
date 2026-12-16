@@ -271,6 +271,7 @@ class Coverfold_Migration {
 		$touched = array();
 		$recount = array();
 
+		// $touched: term IDs whose cache is stale. $recount: term_taxonomy IDs whose count changed.
 		foreach ( $rows as $row ) {
 			$ttid    = (int) $row->term_taxonomy_id;
 			$term_id = (int) $row->term_id;
@@ -281,6 +282,7 @@ class Coverfold_Migration {
 				)
 			);
 
+			// Only migrated albums use this term: move the term itself, keeping its ID.
 			if ( 0 === $shared ) {
 				// Album categories are top-level only.
 				$wpdb->update(
@@ -303,6 +305,7 @@ class Coverfold_Migration {
 			if ( ! $term ) {
 				continue;
 			}
+			// The slug can repeat because the copy lives in a different taxonomy.
 			$wpdb->insert(
 				$wpdb->terms,
 				array(

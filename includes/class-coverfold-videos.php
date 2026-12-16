@@ -93,6 +93,7 @@ class Coverfold_Videos {
 		} else {
 			$ttl = self::CACHE_TTL;
 		}
+		// The transient outlives 'fresh_until', so stale data can be served while WP-Cron refreshes it.
 		set_transient(
 			$cache_key,
 			array(
@@ -383,6 +384,7 @@ class Coverfold_Videos {
 	 * @return string
 	 */
 	private static function cache_key( $key ) {
+		// flush_cache() bumps this number; old entries are never read again and expire on their own.
 		$version = (int) get_option( 'coverfold_cache_version', 1 );
 		// "v2": entries now hold { data, fresh_until }.
 		return 'coverfold_' . $version . '_' . md5( 'v2_' . $key );
