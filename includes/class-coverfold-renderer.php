@@ -355,6 +355,20 @@ class Coverfold_Renderer {
 	}
 
 	/**
+	 * JSON for a data attribute.
+	 *
+	 * Plain esc_attr() leaves existing entities such as &quot; as they are, so the
+	 * browser would decode them inside a JSON string and break the JSON. Writing
+	 * &, quotes and angle brackets as \\uXXXX sequences leaves nothing to decode.
+	 *
+	 * @param array $data Data to encode.
+	 * @return string JSON, still to be escaped with esc_attr().
+	 */
+	public static function json_for_attribute( array $data ) {
+		return (string) wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+	}
+
+	/**
 	 * One album card.
 	 *
 	 * @param WP_Post   $album Album.
@@ -393,7 +407,7 @@ class Coverfold_Renderer {
 		if ( $items ) {
 			$card = sprintf(
 				'<button type="button" class="coverfold-card" data-items="%1$s" data-album="%4$s" data-title="%5$s" aria-label="%2$s">%3$s</button>',
-				esc_attr( wp_json_encode( $items ) ),
+				esc_attr( self::json_for_attribute( $items ) ),
 				esc_attr( $name ),
 				$cover,
 				esc_attr( $album->post_name ),
