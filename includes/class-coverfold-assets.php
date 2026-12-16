@@ -37,16 +37,13 @@ class Coverfold_Assets {
 		);
 
 		wp_register_script( 'coverfold-foldbox', $vendor . 'foldbox.min.js', array(), self::FOLDBOX_VERSION, $strategy );
-		wp_register_script( 'coverfold', COVERFOLD_URL . 'assets/js/coverfold.js', array( 'coverfold-foldbox' ), COVERFOLD_VERSION, $strategy );
+		wp_register_script( 'coverfold', COVERFOLD_URL . 'assets/js/coverfold.js', array( 'coverfold-foldbox', 'wp-i18n' ), COVERFOLD_VERSION, $strategy );
+		wp_set_script_translations( 'coverfold', 'coverfold' );
 		wp_localize_script(
 			'coverfold',
 			'coverfoldL10n',
 			array(
-				/* translators: %d: number of albums. */
-				'albumShown'  => __( '%d album shown', 'coverfold' ),
-				/* translators: %d: number of albums. */
-				'albumsShown' => __( '%d albums shown', 'coverfold' ),
-				'labels'      => array(
+				'labels' => array(
 					'dialog'         => __( 'Album', 'coverfold' ),
 					'close'          => __( 'Close', 'coverfold' ),
 					'prev'           => __( 'Previous', 'coverfold' ),

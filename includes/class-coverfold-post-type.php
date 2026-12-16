@@ -200,10 +200,12 @@ class Coverfold_Post_Type {
 			$videos = Coverfold_Album::get_video_links( $post_id );
 			echo esc_html(
 				sprintf(
-					/* translators: 1: number of media files, 2: number of video links. */
-					__( '%1$d media, %2$d video links', 'coverfold' ),
-					count( $media ),
-					count( $videos )
+					/* translators: 1: media file count such as "3 media files", 2: video link count such as "1 video link". */
+					__( '%1$s, %2$s', 'coverfold' ),
+					/* translators: %d: number of media files. */
+					sprintf( _n( '%d media file', '%d media files', count( $media ), 'coverfold' ), count( $media ) ),
+					/* translators: %d: number of video links. */
+					sprintf( _n( '%d video link', '%d video links', count( $videos ), 'coverfold' ), count( $videos ) )
 				)
 			);
 		}
