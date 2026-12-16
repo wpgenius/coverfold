@@ -4,6 +4,9 @@
 ( function () {
 	'use strict';
 
+	// Picks the right plural form for the site's language.
+	const { _n, sprintf } = window.wp.i18n;
+
 	function getConfig( root ) {
 		try {
 			return JSON.parse( root.getAttribute( 'data-coverfold' ) ) || {};
@@ -223,11 +226,16 @@
 		// Tell screen reader users how many albums are now shown.
 		function announce( shown ) {
 			if ( status ) {
-				const l10n = window.coverfoldL10n || {};
-				const text =
-					( shown === 1 ? l10n.albumShown : l10n.albumsShown ) ||
-					'%d';
-				status.textContent = text.replace( '%d', String( shown ) );
+				status.textContent = sprintf(
+					/* translators: %d: number of albums. */
+					_n(
+						'%d album shown',
+						'%d albums shown',
+						shown,
+						'coverfold'
+					),
+					shown
+				);
 			}
 		}
 
