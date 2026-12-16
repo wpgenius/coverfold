@@ -119,6 +119,30 @@ class Coverfold_Videos {
 	}
 
 	/**
+	 * Clean the "Video links" field: one link or ID per line.
+	 *
+	 * Core's sanitize_textarea_field() removes percent-encoded characters such as %20,
+	 * which changes pasted URLs, so full URLs go through esc_url_raw() instead.
+	 *
+	 * @param mixed $raw Unslashed field value.
+	 * @return string[]
+	 */
+	public static function sanitize_links( $raw ) {
+		if ( ! is_string( $raw ) ) {
+			return array();
+		}
+		$links = array();
+		foreach ( preg_split( '/[\r\n]+/', $raw ) as $line ) {
+			$line = trim( $line );
+			$line = preg_match( '#^https?://#i', $line ) ? esc_url_raw( $line, array( 'http', 'https' ) ) : sanitize_text_field( $line );
+			if ( '' !== $line ) {
+				$links[] = $line;
+			}
+		}
+		return $links;
+	}
+
+	/**
 	 * Work out what a single line of the "Video links" field points to.
 	 *
 	 * @param string $link URL or bare ID.

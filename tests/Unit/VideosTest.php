@@ -75,6 +75,17 @@ class VideosTest extends TestCase {
 		$this->assertSame( $id, $video['id'] );
 	}
 
+	public function test_sanitize_links_keeps_percent_encoding() {
+		Functions\when( 'esc_url_raw' )->returnArg();
+		Functions\when( 'sanitize_text_field' )->alias( 'strip_tags' );
+
+		$this->assertSame(
+			array( 'https://vimeo.com/76979871?title=My%20clip', 'dQw4w9WgXcQ', 'note' ),
+			Coverfold_Videos::sanitize_links( "  https://vimeo.com/76979871?title=My%20clip \r\n\r\ndQw4w9WgXcQ\n<b>note</b>" )
+		);
+		$this->assertSame( array(), Coverfold_Videos::sanitize_links( array( 'x' ) ) );
+	}
+
 	public function test_private_vimeo_hash_is_kept_in_url() {
 		$video = Coverfold_Videos::parse( 'https://player.vimeo.com/video/76979871?h=abc123' );
 

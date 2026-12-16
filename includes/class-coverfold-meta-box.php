@@ -176,16 +176,8 @@ class Coverfold_Meta_Box {
 		$media = isset( $_POST['coverfold_media'] ) ? Coverfold_Album::parse_ids( sanitize_text_field( wp_unslash( $_POST['coverfold_media'] ) ) ) : array();
 		update_post_meta( $post_id, Coverfold_Album::META_MEDIA, implode( ',', $media ) );
 
-		$links = array();
-		if ( isset( $_POST['coverfold_video_links'] ) ) {
-			$raw = sanitize_textarea_field( wp_unslash( $_POST['coverfold_video_links'] ) );
-			foreach ( preg_split( '/[\r\n]+/', $raw ) as $line ) {
-				$line = trim( $line );
-				if ( '' !== $line ) {
-					$links[] = $line;
-				}
-			}
-		}
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized line by line in sanitize_links().
+		$links = isset( $_POST['coverfold_video_links'] ) ? Coverfold_Videos::sanitize_links( wp_unslash( $_POST['coverfold_video_links'] ) ) : array();
 		update_post_meta( $post_id, Coverfold_Album::META_VIDEOS, implode( "\n", $links ) );
 		Coverfold_Videos::warm( $links );
 
