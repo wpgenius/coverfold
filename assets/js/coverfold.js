@@ -157,41 +157,91 @@
 		} );
 	}
 
-	// Cards that stay glide to their new place, new cards scale in and
-	// removed cards scale out (Foldbox grid).
-	function initFilters( root ) {
+	// Category filters and Load more. With filters, cards that stay glide to
+	// their new place, new cards scale in and removed cards scale out (Foldbox
+	// grid). Load more shows the first perPage albums of the current filter
+	// and reveals the next batch on each click.
+	function initGrid( root ) {
 		const grid = root.querySelector( '.coverfold-grid' );
-		const buttons = Array.prototype.slice.call(
-			root.querySelectorAll( '.coverfold-filter' )
+		if ( ! grid ) {
+			return;
+		}
+		const buttons = root.classList.contains( 'coverfold--filterable' )
+			? Array.prototype.slice.call(
+					root.querySelectorAll( '.coverfold-filter' )
+				)
+			: [];
+		const perPage = Math.max(
+			0,
+			parseInt( getConfig( root ).perPage, 10 ) || 0
 		);
-		if ( ! grid || ! buttons.length || ! window.Foldbox ) {
+		const more = perPage ? root.querySelector( '.coverfold-more' ) : null;
+		const layout =
+			buttons.length && window.Foldbox
+				? window.Foldbox.grid( grid, {
+						itemSelector: ':scope > .coverfold-item',
+					} )
+				: null;
+		if ( ! layout && ! more ) {
 			return;
 		}
 
-		const filterable = window.Foldbox.grid( grid, {
-			itemSelector: ':scope > .coverfold-item',
-		} );
-		const active =
-			root.querySelector( '.coverfold-filter.is-active' ) || buttons[ 0 ];
-		filterable.filter( active.getAttribute( 'data-filter' ) || '*', true );
+		const items = Array.prototype.slice.call(
+			grid.querySelectorAll( ':scope > .coverfold-item' )
+		);
 
 		const status = root.querySelector( '.coverfold-status' );
-		function choose( button, instant ) {
-			const selector = button.getAttribute( 'data-filter' ) || '*';
-			setActive( buttons, button );
-			filterable.filter( selector, instant );
-			// Tell screen reader users how many albums are now shown.
+		let selector = '*';
+		let limit = more ? perPage : Infinity;
+
+		function matching() {
+			return selector === '*'
+				? items
+				: items.filter( function ( item ) {
+						return item.matches( selector );
+					} );
+		}
+
+		// Show the first `limit` albums of the current filter; returns them.
+		function apply( instant ) {
+			const visible = matching().slice( 0, limit );
+			if ( layout ) {
+				layout.filter( function ( item ) {
+					return visible.indexOf( item ) !== -1;
+				}, instant );
+			} else {
+				items.forEach( function ( item ) {
+					item.hidden = visible.indexOf( item ) === -1;
+				} );
+			}
+			if ( more ) {
+				more.hidden = matching().length <= limit;
+			}
+			return visible;
+		}
+
+		// Tell screen reader users how many albums are now shown.
+		function announce( shown ) {
 			if ( status ) {
-				const shown = grid.querySelectorAll(
-					':scope > .coverfold-item' +
-						( selector === '*' ? '' : selector )
-				).length;
 				const l10n = window.coverfoldL10n || {};
 				const text =
 					( shown === 1 ? l10n.albumShown : l10n.albumsShown ) ||
 					'%d';
 				status.textContent = text.replace( '%d', String( shown ) );
 			}
+		}
+
+		const active =
+			root.querySelector( '.coverfold-filter.is-active' ) || buttons[ 0 ];
+		if ( active ) {
+			selector = active.getAttribute( 'data-filter' ) || '*';
+		}
+		apply( true );
+
+		function choose( button, instant ) {
+			selector = button.getAttribute( 'data-filter' ) || '*';
+			setActive( buttons, button );
+			announce( apply( instant ).length );
 		}
 		// Used by shareable links to show a category without a click.
 		root.coverfoldFilter = function ( slug ) {
@@ -202,6 +252,14 @@
 				choose( match, true );
 			}
 			return !! match;
+		};
+		// Used by shareable links to reveal an album past the loaded batches.
+		root.coverfoldReveal = function ( item ) {
+			const index = matching().indexOf( item );
+			if ( more && index >= limit ) {
+				limit = ( Math.floor( index / perPage ) + 1 ) * perPage;
+				apply( true );
+			}
 		};
 
 		buttons.forEach( function ( button ) {
@@ -216,6 +274,23 @@
 				}
 			} );
 		} );
+
+		if ( more ) {
+			more.addEventListener( 'click', function () {
+				const before = matching().slice( 0, limit );
+				limit += perPage;
+				const visible = apply( false );
+				announce( visible.length );
+				// Move focus to the first album just shown.
+				const first = visible.find( function ( item ) {
+					return before.indexOf( item ) === -1;
+				} );
+				const card = first && first.querySelector( '.coverfold-card' );
+				if ( card ) {
+					card.focus();
+				}
+			} );
+		}
 	}
 
 	function init( context ) {
@@ -230,9 +305,7 @@
 				return;
 			}
 			root.setAttribute( 'data-coverfold-ready', '1' );
-			if ( root.classList.contains( 'coverfold--filterable' ) ) {
-				initFilters( root );
-			}
+			initGrid( root );
 		} );
 	}
 
@@ -275,7 +348,11 @@
 					return el.getAttribute( 'data-album' ) === state.album;
 				}
 			);
-			if ( card && linksOn( card.closest( '.coverfold' ) ) ) {
+			const root = card && card.closest( '.coverfold' );
+			if ( card && linksOn( root ) ) {
+				if ( root.coverfoldReveal ) {
+					root.coverfoldReveal( card.closest( '.coverfold-item' ) );
+				}
 				openAlbum( card, state.photo - 1 );
 			}
 		} else if ( ! state.album && isOpen && lightbox ) {

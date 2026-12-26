@@ -12,6 +12,7 @@
 	"attributes": {
 		"categories": { "type": "array", "items": { "type": "integer" }, "default": [] },
 		"number": { "type": "integer", "default": 0 },
+		"perPage": { "type": "integer", "default": 0 },
 		"orderby": { "type": "string", "default": "date" },
 		"order": { "type": "string", "default": "DESC" },
 		"columns": { "type": "integer", "default": 3 },

@@ -20,6 +20,7 @@ class Coverfold_Block {
 	const ATTRIBUTE_MAP = array(
 		'categories'           => 'categories',
 		'number'               => 'number',
+		'perPage'              => 'per_page',
 		'orderby'              => 'orderby',
 		'order'                => 'order',
 		'columns'              => 'columns',
