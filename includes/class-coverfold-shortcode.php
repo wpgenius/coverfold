@@ -32,7 +32,7 @@ class Coverfold_Shortcode {
 	/**
 	 * Render [coverfold].
 	 *
-	 * Attributes: category, ids, number, orderby, order, columns, columns_tablet,
+	 * Attributes: category, ids, number, per_page, orderby, order, columns, columns_tablet,
 	 * columns_mobile, gap, title, title_tag, count, filters, all, all_label,
 	 * filter_order,
 	 * videos, thumbnails, zoom, fullscreen, slideshow, autoplay, captions,
@@ -48,6 +48,7 @@ class Coverfold_Shortcode {
 				'category'       => '',
 				'ids'            => '',
 				'number'         => $defaults['number'],
+				'per_page'       => $defaults['per_page'],
 				'orderby'        => $defaults['orderby'],
 				'order'          => $defaults['order'],
 				'columns'        => $defaults['columns'],
@@ -83,6 +84,7 @@ class Coverfold_Shortcode {
 				'categories'          => $atts['category'],
 				'include'             => $atts['ids'],
 				'number'              => $atts['number'],
+				'per_page'            => $atts['per_page'],
 				'orderby'             => $atts['orderby'],
 				'order'               => $atts['order'],
 				'columns'             => $atts['columns'],

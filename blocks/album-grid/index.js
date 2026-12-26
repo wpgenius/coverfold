@@ -378,6 +378,23 @@
 					},
 					__nextHasNoMarginBottom: true,
 				} ),
+				el( c.RangeControl, {
+					label: __(
+						'Albums per batch (0 = all at once)',
+						'coverfold'
+					),
+					help: __(
+						'Shows this many albums with a Load more button for the rest.',
+						'coverfold'
+					),
+					value: a.perPage,
+					min: 0,
+					max: 100,
+					onChange( v ) {
+						set( { perPage: v || 0 } );
+					},
+					__nextHasNoMarginBottom: true,
+				} ),
 				el( c.SelectControl, {
 					label: __( 'Order by', 'coverfold' ),
 					value: a.orderby,

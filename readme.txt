@@ -33,6 +33,7 @@ It suits photographers, studios, agencies, event organisers, schools and anyone 
 * **Elementor widget** with full style controls for cards, titles and filter buttons.
 * **Shortcode** for any other page builder or theme.
 * **Responsive columns** for desktop, tablet and mobile.
+* **Load more** button for large grids: show a first batch of albums and reveal the rest on request.
 * **Drag-and-drop ordering** of photos and videos inside an album.
 * **Accessible:** keyboard-friendly cards and filter buttons.
 * **Lightweight:** scripts load only on pages that show albums.
@@ -47,6 +48,7 @@ Options:
 * `category` – category slugs or IDs, comma separated
 * `ids` – album IDs, comma separated
 * `number` – how many albums (default: all)
+* `per_page` – show this many albums with a "Load more" button for the rest (default 0: all at once)
 * `orderby` – `date`, `title`, `menu_order`, `modified` or `rand`
 * `order` – `DESC` or `ASC`
 * `columns`, `columns_tablet`, `columns_mobile` – 1 to 6 (default 3 / 2 / 1)

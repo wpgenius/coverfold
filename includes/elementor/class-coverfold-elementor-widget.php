@@ -186,6 +186,18 @@ class Coverfold_Elementor_Widget extends Widget_Base {
 		);
 
 		$this->add_control(
+			'per_page',
+			array(
+				'label'       => esc_html__( 'Albums per batch', 'coverfold' ),
+				'type'        => Controls_Manager::NUMBER,
+				'min'         => 0,
+				'max'         => 100,
+				'default'     => 0,
+				'description' => esc_html__( 'Shows this many albums with a Load more button for the rest. 0 shows all albums at once.', 'coverfold' ),
+			)
+		);
+
+		$this->add_control(
 			'orderby',
 			array(
 				'label'   => esc_html__( 'Order by', 'coverfold' ),
@@ -599,6 +611,7 @@ class Coverfold_Elementor_Widget extends Widget_Base {
 		$args = array(
 			'categories'             => ! empty( $s['categories'] ) ? array_map( 'absint', (array) $s['categories'] ) : array(),
 			'number'                 => isset( $s['number'] ) ? (int) $s['number'] : 0,
+			'per_page'               => isset( $s['per_page'] ) ? (int) $s['per_page'] : 0,
 			'orderby'                => isset( $s['orderby'] ) ? $s['orderby'] : 'date',
 			'order'                  => isset( $s['order'] ) ? $s['order'] : 'DESC',
 			'columns'                => ! empty( $s['grid_layout'] ) ? $s['grid_layout'] : 4,

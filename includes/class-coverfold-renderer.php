@@ -29,6 +29,7 @@ class Coverfold_Renderer {
 			'categories'             => array(),
 			'include'                => array(),
 			'number'                 => -1,
+			'per_page'               => 0,
 			'orderby'                => 'date',
 			'order'                  => 'DESC',
 			'columns'                => 3,
@@ -72,6 +73,7 @@ class Coverfold_Renderer {
 			array(
 				'type'         => true,
 				'class'        => true,
+				'hidden'       => true,
 				'aria-label'   => true,
 				'aria-pressed' => true,
 				'data-filter'  => true,
@@ -153,6 +155,7 @@ class Coverfold_Renderer {
 		$args['include'] = array_values( array_filter( array_map( 'absint', $args['include'] ) ) );
 
 		$args['number']         = (int) $args['number'] > 0 ? (int) $args['number'] : -1;
+		$args['per_page']       = max( 0, min( 100, (int) $args['per_page'] ) );
 		$args['columns']        = max( 1, min( 6, (int) $args['columns'] ) );
 		$args['columns_tablet'] = max( 1, min( 6, (int) $args['columns_tablet'] ) );
 		$args['columns_mobile'] = max( 1, min( 6, (int) $args['columns_mobile'] ) );
@@ -267,6 +270,13 @@ class Coverfold_Renderer {
 			'deepLinks'              => (bool) apply_filters( 'coverfold_deep_links', true ),
 		);
 
+		// Load more: coverfold.js hides albums past the first batch. Every album
+		// is in the HTML, so all of them show when JavaScript is off.
+		$paged = $args['per_page'] > 0 && count( $albums ) > $args['per_page'];
+		if ( $paged ) {
+			$config['perPage'] = $args['per_page'];
+		}
+
 		$classes = array(
 			'coverfold',
 			'coverfold--hover-' . $args['hover'],
@@ -290,9 +300,16 @@ class Coverfold_Renderer {
 			esc_attr( wp_json_encode( $config ) )
 		);
 		$html .= $args['filters'] ? self::render_filters( $terms_map, $args ) : '';
-		// Announces how many albums a filter shows (filled in by coverfold.js).
-		$html .= $args['filters'] ? '<p class="coverfold-status" role="status" aria-live="polite"></p>' : '';
+		// Announces how many albums a filter or Load more shows (filled in by coverfold.js).
+		$html .= $args['filters'] || $paged ? '<p class="coverfold-status" role="status" aria-live="polite"></p>' : '';
 		$html .= '<div class="coverfold-grid">' . implode( '', $cards ) . '</div>';
+		if ( $paged ) {
+			// Hidden until coverfold.js takes over, so it never shows without JavaScript.
+			$html .= sprintf(
+				'<div class="coverfold-more-wrap"><button type="button" class="coverfold-more" hidden>%s</button></div>',
+				esc_html__( 'Load more', 'coverfold' )
+			);
+		}
 		$html .= '</div>';
 
 		/**
