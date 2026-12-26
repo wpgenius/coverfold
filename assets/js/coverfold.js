@@ -166,9 +166,6 @@
 		if ( ! grid ) {
 			return;
 		}
-		const items = Array.prototype.slice.call(
-			grid.querySelectorAll( ':scope > .coverfold-item' )
-		);
 		const buttons = root.classList.contains( 'coverfold--filterable' )
 			? Array.prototype.slice.call(
 					root.querySelectorAll( '.coverfold-filter' )
@@ -188,6 +185,10 @@
 		if ( ! layout && ! more ) {
 			return;
 		}
+
+		const items = Array.prototype.slice.call(
+			grid.querySelectorAll( ':scope > .coverfold-item' )
+		);
 
 		const status = root.querySelector( '.coverfold-status' );
 		let selector = '*';
