@@ -128,7 +128,7 @@ No. Albums are shown only through the block, widget or shortcode. Developers can
 
 == Third-party libraries ==
 
-* [Foldbox](https://github.com/wpgenius/foldbox) 2.0.0 – MIT
+* [Foldbox](https://github.com/wpgenius/foldbox) 2.0.1 – MIT
 
 Unminified sources are available at the links above.
 

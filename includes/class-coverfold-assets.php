@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Coverfold_Assets {
 
-	const FOLDBOX_VERSION = '2.0.0';
+	const FOLDBOX_VERSION = '2.0.1';
 
 	/**
 	 * Hook everything up.
