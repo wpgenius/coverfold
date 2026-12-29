@@ -50,6 +50,7 @@ package-lock.json
 .editorconfig
 phpcs.xml
 phpcs.xml.dist
+/phpcs-security.xml.dist
 .phpcs.cache
 phpcs-report.xml
 phpstan.neon
@@ -64,9 +65,6 @@ phpunit-integration.xml.dist
 .wp-env.override.json
 .phpunit.result.cache
 .phpunit.cache
-
-# Block sources: `npm run build` compiles them into build/, which ships
-# /blocks  - kept: this plugin's blocks are plain JS, no build step
 
 # Build output
 /release
@@ -87,6 +85,8 @@ Thumbs.db
 /CODE_OF_CONDUCT.md
 /CONTRIBUTING.md
 /SECURITY.md
+/AGENTS.md
+/REQUIREMENTS.md
 
 # --------------------------------------------------
 # Project-specific (kept from this repo)

@@ -10,6 +10,7 @@ Closes #
 - [ ] `composer lint`, `composer phpcs`, `composer phpstan` and `composer test` pass
 - [ ] `npm run lint` passes (and `npm run build` was run and committed after block changes)
 - [ ] Tried in WordPress (or covered by `npm run test:integration`)
+- [ ] Security: input validated and sanitized, output escaped, nonce and capability checks on every action (`composer security`)
 
 <!--
 Will merging this make a release? Only if the plugin zip changes, that is, a

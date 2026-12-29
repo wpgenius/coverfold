@@ -13,9 +13,12 @@ name: Release
 #      (readme.txt), and commit that to main as "Release vX.Y.Z [skip ci]".
 #      Pushed with the RELEASE_DEPLOY_KEY deploy key, which the ruleset lets bypass.
 #   3. Tag that commit, build the zip from it, publish the GitHub release.
-#   4. Deploy, only while the repo variable DEPLOY_ENABLED is 'true'.
+#   4. Deploy, only while the repo variable DEPLOY_ENABLED is 'true'. With
+#      DEPLOY_METHOD=wporg, only if WPORG_AUTO_DEPLOY is 'true' too: otherwise a
+#      release reaches WordPress.org only through a manual Deploy run.
 #
-# Optional repo variable: PLUGIN_SLUG (zip folder name; defaults to the repo name).
+# Optional repo variables: PLUGIN_SLUG (zip folder name; defaults to the repo
+# name), WPORG_AUTO_DEPLOY ('true' deploys every release to WordPress.org).
 
 on:
   push:
@@ -124,9 +127,18 @@ jobs:
             --notes-file "$CHANGELOG_FILE"
           echo "released=true" >> "$GITHUB_OUTPUT"
 
+      - name: Say the release waits for a manual WordPress.org deploy
+        if: steps.publish.outputs.released == 'true' && vars.DEPLOY_ENABLED == 'true' && vars.DEPLOY_METHOD == 'wporg' && vars.WPORG_AUTO_DEPLOY != 'true'
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          echo "::notice::$TAG is not on WordPress.org yet: run the Deploy workflow with tag $TAG and \"deploy\" ticked to ship it there, or set WPORG_AUTO_DEPLOY=true to deploy every release."
+
   deploy:
     needs: release
-    if: needs.release.outputs.released == 'true' && vars.DEPLOY_ENABLED == 'true'
+    # WordPress.org gets a release only when the developer asks: a manual Deploy
+    # run, or WPORG_AUTO_DEPLOY=true for every release. FTPS and SSH deploy each one.
+    if: needs.release.outputs.released == 'true' && vars.DEPLOY_ENABLED == 'true' && (vars.DEPLOY_METHOD != 'wporg' || vars.WPORG_AUTO_DEPLOY == 'true')
     uses: ./.github/workflows/deploy.yml
     with:
       tag: ${{ needs.release.outputs.tag }}

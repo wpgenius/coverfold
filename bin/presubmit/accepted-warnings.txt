@@ -1,0 +1,12 @@
+# Plugin Check warnings this plugin accepts, one grep -E pattern per line,
+# matched against the WARNING lines of release/presubmit/plugin-check.txt:
+#   WARNING <file>:<line> <code> <message>
+# bin/presubmit/run.sh --strict passes when Plugin Check has no errors and
+# every warning matches a pattern here. Accepted warnings are still printed.
+#
+# Keep this for warnings WordPress.org accepts for this plugin, with the reason
+# in a comment above each pattern. Fix everything else. Blank lines and lines
+# starting with # are ignored. Per plugin, like plugin.php.
+#
+# For instance, a "wp..." brand name that WordPress.org allows for this owner:
+#   trademarked_term .*restricted term "wp"

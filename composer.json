@@ -34,6 +34,7 @@
 		"lint": "parallel-lint --exclude vendor --exclude node_modules .",
 		"phpcs": "phpcs",
 		"phpcbf": "phpcbf",
+		"security": "bash .github/scripts/security-check.sh --all",
 		"make-pot": "wp i18n make-pot . languages/coverfold.pot --slug=coverfold --domain=coverfold --exclude=vendor,node_modules,assets/vendor",
 		"test": "phpunit",
 		"phpstan": "phpstan analyse --memory-limit=1G"
@@ -42,6 +43,7 @@
 		"lint": "Check every PHP file for syntax errors.",
 		"phpcs": "Check code against WordPress Coding Standards.",
 		"phpcbf": "Automatically fix coding standards issues where possible.",
+		"security": "List every security finding (escaping, input, nonces, SQL); CI fails only on new ones.",
 		"make-pot": "Regenerate the translation template in languages/.",
 		"test": "Run the unit tests (no WordPress install needed).",
 		"phpstan": "Static analysis (PHPStan, level set in phpstan.neon.dist)."

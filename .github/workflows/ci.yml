@@ -3,8 +3,9 @@ name: CI
 # Checks every pull request (and pushes to main): PHPStan static analysis,
 # PHP syntax and unit tests on each supported PHP version, WordPress Coding
 # Standards, JS/CSS lint, the official WordPress Plugin Check on the plugin as
-# it ships (the release zip), and the strict pre-submission checks
-# (bin/presubmit/run.sh --strict).
+# it ships (the release zip), the strict pre-submission checks
+# (bin/presubmit/run.sh --strict), and the security sniffs on the lines a
+# change adds or edits (Security).
 #
 # Coverfold: adapted from the standard. The block is plain JavaScript with no
 # build step, so there is no block-build check, and there are no integration
@@ -67,6 +68,44 @@ jobs:
 
       - name: Run PHPCS (annotates the PR diff)
         run: vendor/bin/phpcs -q --report-full --report-checkstyle=./phpcs-report.xml || (cs2pr ./phpcs-report.xml && exit 1)
+
+  # A job of its own, so a repo can make the PHPCS job report-only (an older
+  # plugin with many findings) and keep this one. It fails only on security
+  # errors in lines the change adds or edits; .github/scripts/security-check.sh
+  # explains what that can't see.
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the comparison needs the base commit
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - run: composer install --no-interaction --no-progress
+
+      # Pull requests: the lines changed against the base branch. Pushes to
+      # main: the pushed range; a first push has no range, so every finding is
+      # listed without failing.
+      - name: Security sniffs on changed lines
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            .github/scripts/security-check.sh --base "origin/$BASE_REF"
+          elif [ -z "$BEFORE" ] || [ -z "${BEFORE//0/}" ]; then
+            echo "First push: no earlier commit to compare with, so every finding is listed."
+            .github/scripts/security-check.sh --all
+          else
+            .github/scripts/security-check.sh --base "$BEFORE"
+          fi
 
   phpstan:
     name: Static analysis (PHPStan)
@@ -175,7 +214,7 @@ jobs:
     name: CI
     # Runs even when a job above failed, so the required check always reports.
     if: always()
-    needs: [php-lint, phpcs, phpstan, js-css-lint, plugin-check, presubmit, elementor]
+    needs: [php-lint, phpcs, security, phpstan, js-css-lint, plugin-check, presubmit, elementor]
     runs-on: ubuntu-latest
     steps:
       - name: All jobs passed

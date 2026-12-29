@@ -2,8 +2,11 @@ name: Deploy
 
 # Uploads a released version (the files .distignore keeps) to one target.
 # Runs automatically after each release only while the repo variable
-# DEPLOY_ENABLED is 'true' (off by default). A manual run checks the
-# connection; it uploads only when DEPLOY_ENABLED is 'true' and "deploy" is ticked.
+# DEPLOY_ENABLED is 'true' (off by default). For wporg, releases deploy by
+# themselves only if WPORG_AUTO_DEPLOY is 'true' too (off by default): otherwise
+# a release reaches WordPress.org only when you run this workflow by hand.
+# A manual run checks the connection; it uploads only when DEPLOY_ENABLED is
+# 'true' and "deploy" is ticked.
 #
 # DEPLOY_METHOD (repo variable) picks the target:
 #
@@ -17,9 +20,21 @@ name: Deploy
 #          secrets: SSH_HOST, SSH_USER, SSH_PRIVATE_KEY,
 #                   SSH_KNOWN_HOSTS (output of `ssh-keyscan -p PORT HOST`)
 #
-#   wporg  WordPress.org plugin SVN: trunk/, tags/X.Y.Z/ and assets/
-#          (assets come from .wordpress-org/ in this repo, if present).
-#          vars:    WPORG_SLUG (defaults to PLUGIN_SLUG, then the repo name)
+#   wporg  WordPress.org plugin SVN: trunk/, tags/X.Y.Z/ and assets/.
+#          trunk/ and the tag hold the released plugin files; assets/ (icon,
+#          banner, screenshots) comes from .wordpress-org/ on the DEFAULT
+#          BRANCH, not the release tag, because an images-only PR makes no
+#          release. With no .wordpress-org/ there, assets/ is left alone. A run
+#          with "deploy" unticked lists the images that would go out.
+#          Images merged after a version was deployed: run Deploy by hand with
+#          "assets_only" (and "deploy") ticked. It commits only assets/ (no
+#          trunk, no tag), so it works when tags/X.Y.Z already exists.
+#          Plugins only: a theme on WordPress.org is updated by uploading its
+#          release zip (https://wordpress.org/themes/upload/), so for a theme
+#          this method stops with an error.
+#          vars:    WPORG_SLUG (defaults to PLUGIN_SLUG, then the repo name),
+#                   WPORG_AUTO_DEPLOY ('true' deploys every release; default:
+#                   only manual runs deploy)
 #          secrets: SVN_USERNAME, SVN_PASSWORD
 #
 # Secrets are masked in logs. Runs in the "production" environment, so you can
@@ -55,6 +70,11 @@ on:
       deploy:
         description: Upload after the connection check (also needs DEPLOY_ENABLED=true).
         required: true
+        default: false
+        type: boolean
+      assets_only:
+        description: wporg only - upload just the directory images (.wordpress-org/ on the default branch) to SVN assets/; no trunk, no tag.
+        required: false
         default: false
         type: boolean
 
@@ -111,6 +131,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       DEPLOY_METHOD: ${{ vars.DEPLOY_METHOD }}
       UPLOAD: ${{ vars.DEPLOY_ENABLED == 'true' && inputs.deploy }}
+      # Manual runs only; automatic deploys (workflow_call) have no such input.
+      ASSETS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.assets_only == true }}
     steps:
       - name: Resolve release tag
         id: tag
@@ -125,7 +147,11 @@ jobs:
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::bad tag '$tag'"; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
-          echo "Deploying $tag with method '${DEPLOY_METHOD:-unset}' (upload: $UPLOAD)"
+          if [ "$ASSETS_ONLY" = true ]; then
+            echo "Images only (assets/) with method '${DEPLOY_METHOD:-unset}' (upload: $UPLOAD)"
+          else
+            echo "Deploying $tag with method '${DEPLOY_METHOD:-unset}' (upload: $UPLOAD)"
+          fi
 
       - name: Check out the released commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -149,6 +175,15 @@ jobs:
             ftps|ssh|wporg) ;;
             *) echo "::error::Set the repo variable DEPLOY_METHOD to ftps, ssh or wporg (now: '${DEPLOY_METHOD}')"; exit 1 ;;
           esac
+          . .github/scripts/lib.sh
+          if [ "$DEPLOY_METHOD" = wporg ] && [ "$(main_plugin_file)" = style.css ]; then
+            echo "::error::wporg deploys plugins only. WordPress.org themes have no SVN to commit to: upload the release zip at https://wordpress.org/themes/upload/ instead, or use ftps or ssh."
+            exit 1
+          fi
+          if [ "$ASSETS_ONLY" = true ] && [ "$DEPLOY_METHOD" != wporg ]; then
+            echo "::error::assets_only uploads WordPress.org directory images and works only with DEPLOY_METHOD=wporg (now: '$DEPLOY_METHOD')."
+            exit 1
+          fi
 
       # ---------------------------------------------------------------- FTPS
       - name: FTPS - check settings and connection
@@ -257,6 +292,8 @@ jobs:
       # Checks the settings and that the plugin's SVN repo exists. Plugin SVN is
       # publicly readable, so this cannot test SVN_USERNAME / SVN_PASSWORD: a
       # wrong password shows up only when the release is committed below.
+      # Also takes .wordpress-org/ from the default branch (not the release
+      # tag: an images-only PR makes no release) and lists the images.
       - name: WordPress.org - check settings and the plugin's SVN repo
         if: env.DEPLOY_METHOD == 'wporg'
         id: wporg
@@ -264,6 +301,7 @@ jobs:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           WPORG_SLUG: ${{ vars.WPORG_SLUG || vars.PLUGIN_SLUG }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
         run: |
           set -euo pipefail
           slug="${WPORG_SLUG:-${GITHUB_REPOSITORY#*/}}"
@@ -277,32 +315,72 @@ jobs:
           echo "::notice::$url exists. SVN_USERNAME and SVN_PASSWORD are not tested here (plugin SVN is publicly readable); they are used when the release is committed."
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
+          # Directory images from the default branch; plugin files stay from the tag.
+          git fetch --quiet --depth 1 origin "$DEFAULT_BRANCH"
+          if [ -n "$(git ls-tree -d --name-only FETCH_HEAD .wordpress-org)" ]; then
+            assets="$RUNNER_TEMP/wporg-assets"
+            mkdir -p "$assets"
+            git archive FETCH_HEAD .wordpress-org | tar -x -C "$assets"
+            assets="$assets/.wordpress-org"
+            echo "Directory images from $DEFAULT_BRANCH ($(git rev-parse --short FETCH_HEAD)) for SVN assets/:"
+            (cd "$assets" && find . -type f | sort)
+            echo "assets=$assets" >> "$GITHUB_OUTPUT"
+          elif [ "$ASSETS_ONLY" = true ]; then
+            echo "::error::assets_only: $DEFAULT_BRANCH has no .wordpress-org/ folder, so there are no images to upload."
+            exit 1
+          else
+            echo "::notice::$DEFAULT_BRANCH has no .wordpress-org/ folder: SVN assets/ is left as it is."
+          fi
+
       - name: WordPress.org - commit trunk, tag and assets
         if: env.DEPLOY_METHOD == 'wporg' && env.UPLOAD == 'true'
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           URL: ${{ steps.wporg.outputs.url }}
+          ASSETS: ${{ steps.wporg.outputs.assets }}
           VERSION: ${{ steps.tag.outputs.version }}
           PKG: ${{ steps.pkg.outputs.dir }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
         run: |
           set -euo pipefail
           svn_dir="$RUNNER_TEMP/svn"
           svn checkout --depth immediates --non-interactive "$URL" "$svn_dir"
           cd "$svn_dir"
-          svn update --set-depth infinity --non-interactive trunk assets
-          if svn ls "$URL/tags/$VERSION" --non-interactive >/dev/null 2>&1; then
-            echo "::error::tags/$VERSION already exists on WordPress.org"; exit 1
+          if [ "$ASSETS_ONLY" = true ]; then
+            # Images only: no trunk, no tag, so an already-deployed version is fine.
+            svn update --set-depth infinity --non-interactive assets
+            rsync -rc --delete --exclude='.svn' "$ASSETS/" assets/
+            svn add --force --quiet assets
+            svn status assets | awk '/^!/ {print $2}' | xargs -r svn delete --quiet
+            if [ -z "$(svn status assets)" ]; then
+              echo "::notice::SVN assets/ already matches .wordpress-org/ on $DEFAULT_BRANCH: nothing to commit."
+              exit 0
+            fi
+            message="Update directory images (assets/) from $DEFAULT_BRANCH"
+          else
+            svn update --set-depth infinity --non-interactive trunk assets
+            if svn ls "$URL/tags/$VERSION" --non-interactive >/dev/null 2>&1; then
+              echo "::error::tags/$VERSION already exists on WordPress.org. To upload only the directory images, run Deploy by hand with assets_only ticked."; exit 1
+            fi
+            rsync -rc --delete --exclude='.svn' "$PKG/" trunk/
+            if [ -n "$ASSETS" ]; then
+              rsync -rc --delete --exclude='.svn' "$ASSETS/" assets/
+            fi
+            svn add --force --quiet trunk assets
+            svn status | awk '/^!/ {print $2}' | xargs -r svn delete --quiet
+            svn copy --quiet trunk "tags/$VERSION"
+            # Directory guideline 14 asks for descriptive commit messages: the
+            # release's changelog lines, without the (#N) numbers, as in readme.txt.
+            notes=$(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json body --jq .body \
+              | sed -E 's/[[:space:]]+\(#[0-9]+\)[[:space:]]*$//') || notes=""
+            message="Release $VERSION"
+            if [ -n "$notes" ]; then
+              message=$(printf '%s\n\n%s' "$message" "$notes")
+            fi
           fi
-          rsync -rc --delete --exclude='.svn' "$PKG/" trunk/
-          if [ -d "$GITHUB_WORKSPACE/.wordpress-org" ]; then
-            rsync -rc --delete --exclude='.svn' "$GITHUB_WORKSPACE/.wordpress-org/" assets/
-          fi
-          svn add --force --quiet trunk assets
-          svn status | awk '/^!/ {print $2}' | xargs -r svn delete --quiet
-          svn copy --quiet trunk "tags/$VERSION"
           svn status
           svn commit --non-interactive --no-auth-cache \
             --username "$SVN_USERNAME" --password "$SVN_PASSWORD" \
-            --message "Release $VERSION" \
+            --message "$message" \
             || { echo "::error::svn commit failed. If the output above says 'Authorization failed' or 'E170013', check SVN_USERNAME (your WordPress.org username, case-sensitive) and SVN_PASSWORD (the SVN password from your WordPress.org profile, Account & Security), and that the user is a committer of this plugin."; exit 1; }

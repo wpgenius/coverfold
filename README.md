@@ -36,10 +36,10 @@ issue  →  branch  →  pull request (Closes #N)  →  squash merge to main  �
 
 - **`main` is protected.** Changes go through pull requests, merged with squash. Repository admins can still bypass the rules.
 - **Every PR closes an issue.** The *Linked issue* check fails a PR without `Closes #N`. One request with several changes = one issue per change, delivered in one PR.
-- **CI** runs on every PR and must pass: PHP 7.4–8.5 syntax and unit tests, PHPCS, PHPStan, JS/CSS lint and WordPress Plugin Check. Plugin Check fails when `Tested up to` in `readme.txt` is behind the latest WordPress, so bump it after testing each new WordPress version.
+- **CI** runs on every PR and must pass: PHP 7.4–8.5 syntax and unit tests, PHPCS, the security sniffs, PHPStan, JS/CSS lint, WordPress Plugin Check, the pre-submission checks and the Elementor rendering tests. The **Security** job fails only on security errors in lines the PR adds or edits (`.github/scripts/security-check.sh`); it can't see a check that was removed, so it doesn't replace a review. Plugin Check fails when `Tested up to` in `readme.txt` is behind the latest WordPress, so bump it after testing each new WordPress version.
 - **Releases are automatic.** On each merge to `main`, the [Release workflow](.github/workflows/release.yml) releases only if the plugin zip would change (everything [`.distignore`](.distignore) doesn't exclude). It bumps the version (patch by default, or minor/major with the `release:minor` / `release:major` label), writes the changelog (one line per closed issue; issues labelled `changelog:skip` are left out) and the version into `readme.txt` and the plugin header, commits that to `main`, tags it and publishes a GitHub release with `coverfold.zip`.
 - **Claude skills stay current.** Once a month the [Agent skills sync](.github/workflows/agent-skills-sync.yml) compares `.claude/skills/` with WordPress/agent-skills and, when they changed, opens an issue and a PR. Close and reopen that PR so CI runs.
-- **Deploys are off.** The [Deploy workflow](.github/workflows/deploy.yml) targets WordPress.org SVN (`DEPLOY_METHOD=wporg`) and runs only while the repo variable `DEPLOY_ENABLED` is `true`. Turn it on once the plugin is approved on WordPress.org and the `SVN_USERNAME` / `SVN_PASSWORD` secrets are set.
+- **Each release deploys to WordPress.org.** The [Deploy workflow](.github/workflows/deploy.yml) runs inside the Release run while the repo variable `DEPLOY_ENABLED` is `true` (`DEPLOY_METHOD=wporg`). `WPORG_AUTO_DEPLOY=true` makes every release deploy after a 15-minute wait, and only the newest release deploys when several PRs merge in a row; without it, run Deploy by hand for a release.
 
 ## Development
 
@@ -51,9 +51,12 @@ composer install && npm ci
 |---|---|
 | `composer lint` | PHP syntax |
 | `composer phpcs` | WordPress Coding Standards (`composer phpcbf` fixes most issues) |
+| `composer security` | Every security finding: escaping, input validation and sanitizing, nonces, prepared SQL. For reviews; CI checks only the lines a change touches |
 | `composer phpstan` | Static analysis |
 | `composer test` | Unit tests |
 | `npm run lint` | JS and CSS (Node 22.12 or newer) |
+
+**For people and coding agents.** [`REQUIREMENTS.md`](REQUIREMENTS.md) says what the plugin must do; [`AGENTS.md`](AGENTS.md) gives agents the commands, the layout and the repo rules, and `CLAUDE.md` points Claude Code to it. None of them ship.
 
 ### Updating Foldbox
 
