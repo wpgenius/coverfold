@@ -175,3 +175,4 @@ fi
 
 echo "Done. To turn on deploys later: set DEPLOY_METHOD (ftps, ssh or wporg), add its"
 echo "secrets (see .github/workflows/deploy.yml), then set DEPLOY_ENABLED=true."
+echo "For wporg, releases then deploy only when you run Deploy by hand, unless WPORG_AUTO_DEPLOY=true."

@@ -14,6 +14,11 @@
  */
 
 require_once '/wordpress/wp-load.php';
+// Loads wp-admin/includes/admin.php as admin-ajax.php and admin screens do, so
+// functions from wp-admin/includes/ (image.php, file.php, media.php...) exist
+// here whether the plugin includes them or not. A passing run doesn't prove a
+// core include is needed; never add one to the plugin to make this pass. The
+// core includes list (run.sh check) shows the ones to justify by hand.
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
 /**

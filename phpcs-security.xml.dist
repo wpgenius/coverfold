@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ruleset name="Security checks">
+	<description>Only the WordPress security sniffs: output escaping, input validation and sanitizing, nonce verification and prepared SQL. Used by .github/scripts/security-check.sh (CI's Security job and composer security).</description>
+
+	<file>.</file>
+
+	<!-- Same folders as phpcs.xml.dist, plus the tests. type="relative" anchors
+	     each pattern to this folder (see phpcs.xml.dist for why). -->
+	<exclude-pattern type="relative">^vendor/*</exclude-pattern>
+	<exclude-pattern type="relative">^node_modules/*</exclude-pattern>
+	<exclude-pattern type="relative">^build/*</exclude-pattern>
+	<exclude-pattern type="relative">^release/*</exclude-pattern>
+	<exclude-pattern type="relative">^\.claude/*</exclude-pattern>
+	<exclude-pattern type="relative">^bin/presubmit/*</exclude-pattern>
+	<exclude-pattern type="relative">^tests/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+
+	<config name="minimum_wp_version" value="6.3"/>
+
+	<rule ref="WordPress.Security.EscapeOutput"/>
+	<rule ref="WordPress.Security.ValidatedSanitizedInput"/>
+	<rule ref="WordPress.Security.NonceVerification"/>
+	<rule ref="WordPress.DB.PreparedSQL"/>
+	<rule ref="WordPress.DB.PreparedSQLPlaceholders"/>
+</ruleset>
