@@ -20,3 +20,4 @@ require_once COVERFOLD_PATH . 'includes/class-coverfold-videos.php';
 require_once COVERFOLD_PATH . 'includes/class-coverfold-migration.php';
 require_once COVERFOLD_PATH . 'includes/class-coverfold-album.php';
 require_once COVERFOLD_PATH . 'includes/class-coverfold-block.php';
+require_once COVERFOLD_PATH . 'includes/class-coverfold-renderer.php';
