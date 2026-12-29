@@ -29,7 +29,7 @@ class Coverfold_Migration {
 	 * Hook everything up.
 	 */
 	public static function init() {
-		add_action( 'admin_init', array( __CLASS__, 'maybe_migrate' ) );
+		add_action( 'admin_init', array( __CLASS__, 'migrate_on_admin_init' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'legacy_active_notice' ) );
 		add_action( 'deactivated_plugin', array( __CLASS__, 'legacy_deactivated' ) );
@@ -61,6 +61,19 @@ class Coverfold_Migration {
 	 * Activation hook.
 	 */
 	public static function activate() {
+		self::maybe_migrate();
+	}
+
+	/**
+	 * Run pending upgrade steps when an administrator loads an admin page.
+	 *
+	 * The admin_init hook also fires for admin-ajax.php and admin-post.php, which anyone
+	 * can request, so those and users who can't manage the site are skipped.
+	 */
+	public static function migrate_on_admin_init() {
+		if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 		self::maybe_migrate();
 	}
 
