@@ -16,7 +16,7 @@
 		"vendor:foldbox:check": "node bin/vendor-foldbox.mjs --check"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^37.2.0"
+		"@wordpress/scripts": "^38.0.1"
 	},
 	"dependencies": {
 		"foldbox": "^2.0.1"
